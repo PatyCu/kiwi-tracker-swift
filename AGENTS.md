@@ -24,7 +24,8 @@ conventions of the part being changed ([iOS](ios/CONVENTIONS.md),
 - Run the checks yourself. If a relevant check is unavailable, say so instead of claiming it passed.
 - Before asking a developer to repeat setup or authentication, verify whether the failure is caused by sandbox, keychain, network, or permission restrictions in the agent's execution environment.
 - For GitHub publishing, attempt the HTTPS push outside the sandbox with `GIT_TERMINAL_PROMPT=0` first so keychain prompts cannot hang it. Do not add a preflight authentication check to the successful path. Only if that push returns an authentication error, run `gh auth status` with keychain access outside the sandbox, and ask the developer to log in again only when that also fails.
-- Apply the change's new migrations to the shared project yourself, open the app on it, and hand it over to the developer with what to check.
+- Apply the change's new migrations, if any, to the shared project yourself.
+- When a task needs the developer's visual check, end it with the app left open for them in the simulator on the shared project (`make run-shared`), whichever skill ran (`/implement` included), and say what to check. Never hand them a command to open it themselves.
 - When phased delivery is requested, keep a visible checklist and, for each phase, complete implementation, automated validation, validation on the local stack, the developer's check on the shared project, and wrap-up, in that order.
 - Update the schema artifact (https://claude.ai/artifact/6RcgQyFvySTzAjBnq8NFuk) before committing whenever a migration changes the Supabase schema. The migrations stay the source of truth; read the artifact with the `Artifact` tool and republish it to the same URL.
 - A feature goes `/grill-with-docs`, `/to-spec`, then `/implement`, each run by the developer. Running `/implement` approves the spec, so code starts only then; until then the work ends at the written spec.
