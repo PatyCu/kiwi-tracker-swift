@@ -72,7 +72,7 @@ struct PetsScreen: View {
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
         .padding(.bottom, 24)
-        // The overview replaces this with KIW-26.
+        // The Pet overview screen (#25) replaces this.
         PlaceholderCard(
           title: "Overview",
           description: "This screen arrives in a later migration phase.",

@@ -24,8 +24,8 @@ change is checked against the [architecture principles](docs/architecture.md).
 
 - The roadmap is GitHub milestones, worked in order; features, tickets and
   bugs are GitHub issues in them, as
-  [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) describes. Don't
-  use GitHub Projects or Linear.
+  [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) describes. The
+  GitHub project is only a board over them, and Linear isn't used.
 - Whatever a change needs from the Expo app is copied from
   `.reference/kiwi-tracker`, never used in place.
 - Each port ships with tests for the behaviors its spec lists.

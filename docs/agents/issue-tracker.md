@@ -1,6 +1,6 @@
 # Issue tracker
 
-Where the engineering skills (`to-tickets`, `to-spec`, `triage`, `wayfinder`) read and write work for this repo: GitHub Issues in [PatyCu/kiwi-tracker-swift](https://github.com/PatyCu/kiwi-tracker-swift/issues), through the `gh` CLI. No GitHub Projects, and no Linear: `KIW-n` names the reference feature in Linear being ported, as read-only context.
+Where the engineering skills (`to-tickets`, `to-spec`, `triage`, `wayfinder`) read and write work for this repo: GitHub Issues in [PatyCu/kiwi-tracker-swift](https://github.com/PatyCu/kiwi-tracker-swift/issues), through the `gh` CLI. No Linear. The [Kiwi Tracker App](https://github.com/users/PatyCu/projects/3) project is the developer's board over these issues and adds new ones itself; never edit it, since milestones, issues and blocking stay the source of truth.
 
 ## How the work is organised
 

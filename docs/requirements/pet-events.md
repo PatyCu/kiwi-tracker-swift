@@ -357,7 +357,7 @@ Symptoms, Diet changes and Other events each show their own icon and colour in t
 
 ### EVT-051: Export for vet is shown as coming soon
 Status: dropped
-Reason: a placeholder for a feature not built; Export for vet (KIW-53) comes after parity.
+Reason: a placeholder for a feature not built; [Export for vet](https://github.com/PatyCu/kiwi-tracker-swift/issues/69) comes after parity.
 Migration: same
 Source: src/modules/pet-events/ui/PetActivityCard.tsx
 
