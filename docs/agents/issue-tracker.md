@@ -15,7 +15,7 @@ Where the engineering skills (`to-tickets`, `to-spec`, `triage`, `wayfinder`) re
 
 ## Order
 
-The next feature is the lowest-numbered open feature issue with no open blocker, in the earliest open milestone. Open bugs come first.
+The next feature is the lowest-numbered open feature issue with no open blocker, in the earliest open milestone. Open bugs come first. `scripts/next-issue` prints it with every unblocked issue, and `--all` adds the blocked ones with their open blockers.
 
 ## Commands
 

@@ -28,7 +28,7 @@ conventions of the part being changed ([iOS](ios/CONVENTIONS.md),
 - When a task needs the developer's visual check, end it with the app left open for them in the simulator on the shared project (`make run-shared`), whichever skill ran (`/implement` included), and say what to check. Never hand them a command to open it themselves.
 - When phased delivery is requested, keep a visible checklist and, for each phase, complete implementation, automated validation, validation on the local stack, the developer's check on the shared project, and wrap-up, in that order.
 - Update the schema artifact (https://claude.ai/artifact/6RcgQyFvySTzAjBnq8NFuk) before committing whenever a migration changes the Supabase schema. The migrations stay the source of truth; read the artifact with the `Artifact` tool and republish it to the same URL.
-- A feature goes `/grill-with-docs`, `/to-spec`, then `/implement`, each run by the developer. Running `/implement` approves the spec, so code starts only then; until then the work ends at the written spec.
+- A feature goes `/grill-with-docs`, `/to-spec`, then `/implement`, each run by the developer on an unblocked issue (`scripts/next-issue --all`); for a blocked one, name its open blockers and the next unblocked issue instead. Running `/implement` approves the spec, so code starts only then; until then the work ends at the written spec.
 - When the developer says "wrap up", follow `.claude/skills/wrap-up/SKILL.md`. For "what's next", follow `.claude/skills/next-task-prompt/SKILL.md`.
 
 ## Agent skills

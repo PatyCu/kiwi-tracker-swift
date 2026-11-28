@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Prints what to pick up next, by docs/agents/issue-tracker.md#order:
+# open bugs first, then the open issues of the earliest open milestone
+# with no open blocker, lowest number first, marking sub-issues, in-progress
+# and after-parity ones. `--all` also lists the blocked ones and their blockers.
+set -euo pipefail
+
+all=false
+[[ "${1:-}" == "--all" ]] && all=true
+
+gh api graphql -f query='
+{
+  repository(owner: "PatyCu", name: "kiwi-tracker-swift") {
+    bugs: issues(states: OPEN, labels: ["bug"], first: 50, orderBy: {field: CREATED_AT, direction: ASC}) {
+      nodes { number title }
+    }
+    milestones(states: OPEN, first: 1, orderBy: {field: NUMBER, direction: ASC}) {
+      nodes {
+        title
+        issues(states: OPEN, first: 100) {
+          nodes {
+            number title
+            parent { number }
+            labels(first: 10) { nodes { name } }
+            assignees(first: 1) { nodes { login } }
+            blockedBy(first: 50) { nodes { number state } }
+          }
+        }
+      }
+    }
+  }
+}' --jq '
+  .data.repository as $r
+  | ($r.milestones.nodes[0]) as $m
+  | ($m.issues.nodes | map(
+      . + { open_blockers: [.blockedBy.nodes[] | select(.state == "OPEN") | .number] }
+    ) | sort_by(.number)) as $issues
+  | ($issues | map(select(.open_blockers == []))) as $ready
+  | def line: "  #\(.number) \(.title)"
+      + (if .parent then " (sub-issue of #\(.parent.number))" else "" end)
+      + (if (.labels.nodes | map(.name) | index("after-parity")) then " [after-parity]" else "" end)
+      + (if .assignees.nodes != [] then " [in progress]" else "" end);
+  [
+    "Milestone: \($m.title)",
+    "",
+    (if $r.bugs.nodes != [] then
+      "Open bugs (these come first):", ($r.bugs.nodes[] | "  #\(.number) \(.title)"), ""
+    else empty end),
+    "Next: " + (
+      if $r.bugs.nodes != [] then "#\($r.bugs.nodes[0].number) \($r.bugs.nodes[0].title)"
+      elif $ready != [] then "#\($ready[0].number) \($ready[0].title)"
+      else "nothing unblocked" end),
+    "",
+    "Unblocked:",
+    ($ready[] | line),
+    (if '"$all"' then
+      "", "Blocked (open blockers):",
+      ($issues[] | select(.open_blockers != []) | "\(line) <- " + (.open_blockers | map("#\(.)") | join(" ")))
+    else empty end)
+  ] | .[]
+'
