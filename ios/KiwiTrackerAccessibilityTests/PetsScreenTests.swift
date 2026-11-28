@@ -11,6 +11,36 @@ final class PetsScreenTests: XCTestCase {
     assertOverviewOrder(at: .largestAccessibility)
   }
 
+  // Covers: PET-015
+  @MainActor func testReadsTheAddPetCardAsAddAnotherPetAtTheStandardTextSize() {
+    assertAddPetCardLabel(at: .standard)
+  }
+
+  // Covers: PET-015
+  @MainActor func testReadsTheAddPetCardAsAddAnotherPetAtTheLargestAccessibilityTextSize() {
+    assertAddPetCardLabel(at: .largestAccessibility)
+  }
+
+  // Covers: PET-032
+  @MainActor func testReadsSelectorCardsByNameWithSelectedAtTheStandardTextSize() {
+    assertSelectorCardLabels(at: .standard)
+  }
+
+  // Covers: PET-032
+  @MainActor func testReadsSelectorCardsByNameWithSelectedAtTheLargestAccessibilityTextSize() {
+    assertSelectorCardLabels(at: .largestAccessibility)
+  }
+
+  // Covers: PHOTO-025
+  @MainActor func testReadsThePhotoAndThePawWithThePetsNameAtTheStandardTextSize() {
+    assertPhotoLabels(at: .standard)
+  }
+
+  // Covers: PHOTO-025
+  @MainActor func testReadsThePhotoAndThePawWithThePetsNameAtTheLargestAccessibilityTextSize() {
+    assertPhotoLabels(at: .largestAccessibility)
+  }
+
   @MainActor func testPassesTheAccessibilityAuditAtTheStandardTextSize() throws {
     try auditPets(at: .standard)
   }
@@ -31,6 +61,29 @@ final class PetsScreenTests: XCTestCase {
     XCTAssert(activity.exists)
     XCTAssertLessThan(overview.frame.minY, upNext.frame.minY)
     XCTAssertLessThan(upNext.frame.minY, activity.frame.minY)
+  }
+
+  @MainActor private func assertAddPetCardLabel(at size: TextSize) {
+    let app = openPets(at: size)
+    XCTAssert(app.buttons["Add another pet"].waitForExistence(timeout: 10))
+  }
+
+  /// Kiwi, the first Pet, is selected by default; Luna isn't.
+  @MainActor private func assertSelectorCardLabels(at size: TextSize) {
+    let app = openPets(at: size)
+    let kiwi = app.buttons["Kiwi"]
+    let luna = app.buttons["Luna"]
+    XCTAssert(kiwi.waitForExistence(timeout: 10))
+    XCTAssert(luna.exists)
+    XCTAssert(kiwi.isSelected)
+    XCTAssertFalse(luna.isSelected)
+  }
+
+  /// Kiwi has a photo; Luna shows the paw.
+  @MainActor private func assertPhotoLabels(at size: TextSize) {
+    let app = openPets(at: size)
+    XCTAssert(app.images["Kiwi photo"].waitForExistence(timeout: 10))
+    XCTAssert(app.images["Luna avatar"].exists)
   }
 
   @MainActor private func auditPets(at size: TextSize) throws {
