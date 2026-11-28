@@ -111,6 +111,45 @@ private func grantType(of request: URLRequest) -> String? {
     #expect(await users.next() == .some(nil))
   }
 
+  // Covers: AUTH-027
+  @Test func endsTheSessionOnThisDeviceWhenSigningOutOffline() async throws {
+    let storage = InMemorySessionStorage()
+    let backend = try StubSupabaseServer.backend(storage: storage) { request, _ in
+      guard request.url?.path() == "/auth/v1/logout" else { return (200, sessionResponse()) }
+      throw URLError(.notConnectedToInternet)
+    }
+    let auth = SupabasePasswordAuth(backend: backend)
+    var users = auth.signedInUsers().makeAsyncIterator()
+    #expect(await users.next() == .some(nil))
+    try await auth.signIn(email: "alex@kiwi.test", password: "secret")
+    #expect(await users.next() == alex)
+
+    try? await auth.signOut()
+
+    #expect(await users.next() == .some(nil))
+    #expect(storage.isEmpty)
+  }
+
+  // Covers: AUTH-026
+  @Test func reportsNoUserWhenTheSessionInUseCannotRefresh() async throws {
+    let backend = try StubSupabaseServer.backend { request, _ in
+      if grantType(of: request) == "refresh_token" {
+        return (400, errorResponse(code: "refresh_token_not_found"))
+      }
+      return (200, sessionResponse(expiresAt: .now.addingTimeInterval(-60)))
+    }
+    let auth = SupabasePasswordAuth(backend: backend)
+    var users = auth.signedInUsers().makeAsyncIterator()
+    #expect(await users.next() == .some(nil))
+    try await auth.signIn(email: "alex@kiwi.test", password: "secret")
+    #expect(await users.next() == alex)
+
+    // The refresh the SDK runs while the app is open, rejected by the server.
+    _ = try? await backend.client.auth.session
+
+    #expect(await users.next() == .some(nil))
+  }
+
   // Covers: AUTH-010
   @Test func waitsForTheRefreshOfAnExpiredStoredSession() async throws {
     let backend = try await installWithAnExpiredSession().launch { request, _ in

@@ -14,12 +14,13 @@ Source: src/modules/appearance/ui/AppearanceSection.tsx
 
 Settings' Appearance section offers "System", "Light" and "Dark", with the selected one marked.
 
-### SET-003: Every launch starts at System
+### SET-003: The Appearance choice is kept across launches
 Status: active
-Migration: same
-Source: src/modules/appearance/ui/AppearanceSection.tsx
+Migration: changed
+Source: decision
 
-The app starts every launch with System selected, whatever was chosen before.
+The app starts with the Appearance last chosen on this device, and with System on its first launch.
+Note: the reference starts every launch at System.
 
 ### SET-004: An Appearance choice applies at once, everywhere
 Status: active
@@ -40,7 +41,7 @@ Status: active
 Migration: same
 Source: src/modules/appearance/ui/AppearanceSection.tsx
 
-Signing out and signing in again, as any Account, keeps the Appearance choice until the app quits.
+Signing out and signing in again, as any Account, keeps the Appearance choice.
 
 ### SET-007: The status bar follows the Appearance
 Status: active

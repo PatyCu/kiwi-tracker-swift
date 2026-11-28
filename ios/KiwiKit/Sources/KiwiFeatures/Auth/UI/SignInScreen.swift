@@ -46,6 +46,8 @@ struct SignInScreen: View {
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .submitLabel(.next)
+        // Only the fields lock while signing in, so "Show password" still works.
+        .disabled(form.signingIn)
         .focused($focusedField, equals: .email)
         .onSubmit { focusedField = .password }
         .padding(14)
@@ -58,6 +60,7 @@ struct SignInScreen: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .submitLabel(.go)
+            .disabled(form.signingIn)
             .focused($focusedField, equals: .password)
             .onSubmit(submit)
             .padding(14)
@@ -91,7 +94,6 @@ struct SignInScreen: View {
         .disabled(form.signingIn)
         .padding(.top, 18)
       }
-      .disabled(form.signingIn)
       .frame(maxWidth: 420)
       .padding(20)
       .frame(maxWidth: .infinity)

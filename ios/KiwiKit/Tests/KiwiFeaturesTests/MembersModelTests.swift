@@ -9,7 +9,7 @@ private let alex = Member(accountID: UUID(), displayName: "Alex")
 private let sam = Member(accountID: UUID(), displayName: "Sam")
 
 @Suite struct MembersModelTests {
-  // Covers: HH-013
+  // Covers: HH-013, HH-016
   @Test func showsTheHouseholdsMembersByName() async {
     let model = MembersModel(
       store: RecordingHouseholdStore(members: [.success([alex, sam])]),

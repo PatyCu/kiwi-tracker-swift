@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// How the app looks: following the device, or always light or dark. Held in memory by
-/// `RootView`, so every launch starts at System.
-enum Appearance: CaseIterable, Hashable {
+/// How the app looks: following the device, or always light or dark. Kept on this device by
+/// `RootView`, so a launch starts with the last choice, and the first one at System. The raw
+/// values are what's stored: renaming one sends that choice back to System.
+enum Appearance: String, CaseIterable, Hashable {
   case system, light, dark
 
   var label: LocalizedStringKey {

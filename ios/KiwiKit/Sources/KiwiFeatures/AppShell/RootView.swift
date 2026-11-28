@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The app's root: sign-in until someone is signed in, then their Household, then the tabs. Shows
 /// why sign-in is unavailable when the app can't set it up. Holds the appearance above all of it,
-/// so the choice covers every screen and lasts through sign-out until the app quits.
+/// so the choice covers every screen and lasts through sign-out; it's kept on this device across
+/// launches.
 public struct RootView: View {
   private enum Setup {
     case ready(any PasswordAuth, any HouseholdStore, any PetStore, any PetPhotoCache)
@@ -12,19 +13,24 @@ public struct RootView: View {
   }
 
   private let setup: Setup
-  @State private var appearance = Appearance.system
+  @AppStorage private var appearance: Appearance
 
   /// `photos` keeps the Pets' photos on this device; signing out clears it.
   public init(
     auth: any PasswordAuth, households: any HouseholdStore, pets: any PetStore,
     photos: any PetPhotoCache
   ) {
-    setup = .ready(auth, households, pets, photos)
+    self.init(.ready(auth, households, pets, photos), appearanceStore: .standard)
   }
 
   /// For a build that can't offer sign-in; `message` says why.
   public init(signInUnavailable message: String) {
-    setup = .unavailable(message)
+    self.init(.unavailable(message), appearanceStore: .standard)
+  }
+
+  private init(_ setup: Setup, appearanceStore: UserDefaults) {
+    self.setup = setup
+    _appearance = AppStorage(wrappedValue: .system, "kiwi.appearance", store: appearanceStore)
   }
 
   public var body: some View {
@@ -154,24 +160,30 @@ extension View {
       switch fixture {
       case .signedIn: signedIn(.loads(.preview))
       case .signedOut:
-        RootView(
-          auth: PreviewPasswordAuth(outcome: .fails(.invalidCredentials)),
-          households: PreviewHouseholdStore(), pets: PreviewPetStore(),
-          photos: PreviewPetPhotoStore())
-      case .signInUnavailable: RootView(signInUnavailable: PreviewPasswordAuth.setupError)
+        onFixtures(
+          .ready(
+            PreviewPasswordAuth(outcome: .fails(.invalidCredentials)),
+            PreviewHouseholdStore(), PreviewPetStore(), PreviewPetPhotoStore()))
+      case .signInUnavailable: onFixtures(.unavailable(PreviewPasswordAuth.setupError))
       case .noHousehold: signedIn(.missing)
       case .loadingHousehold: signedIn(.staysLoading)
       }
     }
-  }
 
-  private func signedIn(_ outcome: PreviewHouseholdStore.Outcome) -> RootView {
-    RootView(
-      auth: PreviewPasswordAuth(user: .preview),
-      households: PreviewHouseholdStore(outcome: outcome),
-      pets: PreviewPetStore(),
-      photos: PreviewPetPhotoStore()
-    )
+    fileprivate static func signedIn(_ outcome: PreviewHouseholdStore.Outcome) -> RootView {
+      onFixtures(
+        .ready(
+          PreviewPasswordAuth(user: .preview), PreviewHouseholdStore(outcome: outcome),
+          PreviewPetStore(), PreviewPetPhotoStore()))
+    }
+
+    /// Every fixture launch starts at System and leaves the device's own Appearance choice alone.
+    private static func onFixtures(_ setup: Setup) -> RootView {
+      let suite = "kiwi.fixtures"
+      let store = UserDefaults(suiteName: suite) ?? .standard
+      store.removePersistentDomain(forName: suite)
+      return RootView(setup, appearanceStore: store)
+    }
   }
 
   #Preview("Signed out") {
@@ -187,7 +199,7 @@ extension View {
   }
 
   #Preview("Household error") {
-    signedIn(.fails)
+    RootView.signedIn(.fails)
   }
 
   #Preview("No household") {

@@ -36,13 +36,22 @@ private let alexsHome = Household(id: UUID(), alias: "Alex's home")
   }
 
   // Covers: HH-005
-  @Test func checksAgainOnRetrySoANewlyAddedMembershipIsPickedUp() async {
-    let model = HouseholdModel(store: RecordingHouseholdStore(.success(nil), .success(alexsHome)))
+  @Test func checksAgainShowingLoadingSoANewlyAddedMembershipIsPickedUp() async {
+    let states = Mutex<[HouseholdModel.State]>([])
+    let box = ModelBox()
+    let model = HouseholdModel(
+      store: RecordingHouseholdStore(.success(nil), .success(alexsHome)) {
+        let state = await MainActor.run { box.model?.state }
+        if let state { states.withLock { $0.append(state) } }
+      }
+    )
+    box.model = model
     await model.load()
     #expect(model.state == .missing)
 
     await model.load()
 
+    #expect(states.withLock { $0 } == [.loading, .loading])
     #expect(model.state == .ready(alexsHome))
   }
 

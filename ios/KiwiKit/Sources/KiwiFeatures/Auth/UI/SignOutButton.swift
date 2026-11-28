@@ -1,9 +1,9 @@
 import KiwiDesign
 import SwiftUI
 
-/// Sign out on this device as a standalone button, with "Could not sign out. Try again." under
-/// it when that fails, for screens outside Settings such as the no-household screen. Expects the
-/// `SessionModel` in the environment.
+/// Sign out on this device as a standalone button, reading "Signing out…" while it runs, with
+/// "Could not sign out. Try again." under it when that fails, for screens outside Settings such as
+/// the no-household screen. Expects the `SessionModel` in the environment.
 struct SignOutButton: View {
   @Environment(SessionModel.self) private var session
   @State private var model: SignOutModel
@@ -21,7 +21,7 @@ struct SignOutButton: View {
       Button {
         Task { await model.signOut(with: session.signOut) }
       } label: {
-        Text("Sign out")
+        Text(model.signingOut ? "Signing out…" : "Sign out")
           .font(.subheadline.bold())
           .foregroundStyle(Palette.coral)
           .frame(minWidth: 44, minHeight: 44)

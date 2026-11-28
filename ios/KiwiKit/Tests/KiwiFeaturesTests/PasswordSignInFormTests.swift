@@ -57,6 +57,30 @@ nonisolated private let missingFields = [("", "secret"), ("alex@kiwi.test", "")]
     #expect(form.error == nil)
   }
 
+  // Covers: AUTH-005
+  @Test func editingTheEmailClearsTheError() async {
+    let auth = RecordingPasswordAuth()
+    auth.answer(.failure(.invalidCredentials))
+    let form = filledForm("alex@kiwi.test", "wrong", auth: auth)
+    await form.submit()
+
+    form.email = "sam@kiwi.test"
+
+    #expect(form.error == nil)
+  }
+
+  // Covers: AUTH-006
+  @Test func startsNoSecondAttemptWhileSigningIn() async {
+    let auth = RecordingPasswordAuth()
+    let form = filledForm("alex@kiwi.test", "secret", auth: auth)
+    // A sign-in runs until the session switches the app over, so the form is still signing in.
+    await form.submit()
+
+    await form.submit()
+
+    #expect(auth.attempts.count == 1)
+  }
+
   // Covers: AUTH-004
   @Test func givesEachSignInProblemItsOwnMessage() async {
     let failures: [SignInError] = [
