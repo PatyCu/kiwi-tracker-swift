@@ -14,7 +14,7 @@ DB_TYPES     := KiwiKit/Sources/KiwiData/Generated/DatabaseTypes.swift
 SIMULATOR_ID = $(shell xcrun simctl list devices available -j | jq -r --arg name "$(SIMULATOR)" \
 	'[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $$name)] | last | .udid')
 
-.PHONY: format format-check lint build test run run-shared simulator-id db-types
+.PHONY: format format-check lint build test test-a11y run run-shared simulator-id db-types
 
 format:
 	swift format format --in-place --recursive --parallel .
@@ -30,12 +30,15 @@ build:
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination '$(DESTINATION)' -quiet build
 	@echo "Build succeeded."
 
-# Prints compile errors (not xcodebuild's command lines), each failing test with its failure
-# messages, and the pass and fail counts. The full log is in $(TEST_LOG).
-test:
+# `test` runs KiwiKit's tests and `test-a11y` only the accessibility tests, which launch the app
+# on the simulator. Each prints compile errors (not xcodebuild's command lines), each failing test
+# with its failure messages, and the pass and fail counts. The full log is in $(TEST_LOG).
+test: TEST_SCHEME := $(SCHEME)
+test-a11y: TEST_SCHEME := KiwiTracker Accessibility
+test test-a11y:
 	@mkdir -p .build
 	@rm -rf $(TEST_RESULTS)
-	@xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination '$(DESTINATION)' -quiet \
+	@xcodebuild -project $(PROJECT) -scheme "$(TEST_SCHEME)" -destination '$(DESTINATION)' -quiet \
 		-resultBundlePath $(TEST_RESULTS) $(if $(ONLY),-only-testing:$(ONLY)) test > $(TEST_LOG) 2>&1; \
 	status=$$?; \
 	grep -E '^[^ ]+:[0-9]+:[0-9]+: error:' $(TEST_LOG) | sort -u; \

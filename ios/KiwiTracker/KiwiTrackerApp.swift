@@ -7,6 +7,14 @@ struct KiwiTrackerApp: App {
   private let root: RootView
 
   init() {
+    #if DEBUG
+      // The accessibility tests launch with this argument (FixtureLaunch.swift) to run on fixture
+      // data, with no backend.
+      if ProcessInfo.processInfo.arguments.contains("-KiwiFixtures") {
+        root = .fixtures()
+        return
+      }
+    #endif
     do {
       let backend = SupabaseBackend(config: try SupabaseConfig(bundle: .main))
       root = RootView(

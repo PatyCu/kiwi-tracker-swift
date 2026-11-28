@@ -136,6 +136,14 @@ extension View {
 }
 
 #if DEBUG
+  extension RootView {
+    /// Signed in as the preview Member, with the preview Household and Pets, and no backend:
+    /// the app's root for the accessibility tests.
+    public static func fixtures() -> RootView {
+      signedIn(.loads(.preview))
+    }
+  }
+
   private func signedIn(_ outcome: PreviewHouseholdStore.Outcome) -> RootView {
     RootView(
       auth: PreviewPasswordAuth(user: .preview),
@@ -152,7 +160,7 @@ extension View {
   }
 
   #Preview("Signed in") {
-    signedIn(.loads(.preview))
+    RootView.fixtures()
   }
 
   #Preview("Loading the household") {

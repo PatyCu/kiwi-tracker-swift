@@ -16,7 +16,18 @@
 		A1000000000000000000D002 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		A1000000000000000000D003 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		A1000000000000000000D004 /* KiwiKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = KiwiKit; sourceTree = "<group>"; };
+		A1000000000000000000D005 /* KiwiTrackerAccessibilityTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiwiTrackerAccessibilityTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000007001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000001001;
+			remoteInfo = KiwiTracker;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		A1000000000000000000E002 /* Exceptions for "KiwiTracker" folder in "KiwiTracker" target */ = {
@@ -37,6 +48,11 @@
 			path = KiwiTracker;
 			sourceTree = "<group>";
 		};
+		A1000000000000000000E003 /* KiwiTrackerAccessibilityTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KiwiTrackerAccessibilityTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +65,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1000000000000000000F002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -56,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				A1000000000000000000E001 /* KiwiTracker */,
+				A1000000000000000000E003 /* KiwiTrackerAccessibilityTests */,
 				A1000000000000000000D004 /* KiwiKit */,
 				A1000000000000000000A003 /* Config */,
 				A1000000000000000000A002 /* Products */,
@@ -66,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				A1000000000000000000D001 /* KiwiTracker.app */,
+				A1000000000000000000D005 /* KiwiTrackerAccessibilityTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -106,6 +131,27 @@
 			productReference = A1000000000000000000D001 /* KiwiTracker.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A10000000000000000001002 /* KiwiTrackerAccessibilityTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000003003 /* Build configuration list for PBXNativeTarget "KiwiTrackerAccessibilityTests" */;
+			buildPhases = (
+				A10000000000000000002003 /* Sources */,
+				A1000000000000000000F002 /* Frameworks */,
+				A10000000000000000002004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000006001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000E003 /* KiwiTrackerAccessibilityTests */,
+			);
+			name = KiwiTrackerAccessibilityTests;
+			productName = KiwiTrackerAccessibilityTests;
+			productReference = A1000000000000000000D005 /* KiwiTrackerAccessibilityTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -118,6 +164,10 @@
 				TargetAttributes = {
 					A10000000000000000001001 = {
 						CreatedOnToolsVersion = 27.2;
+					};
+					A10000000000000000001002 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = A10000000000000000001001;
 					};
 				};
 			};
@@ -139,12 +189,20 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000001001 /* KiwiTracker */,
+				A10000000000000000001002 /* KiwiTrackerAccessibilityTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A10000000000000000002002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000002004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -161,7 +219,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000002003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000006001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000001001 /* KiwiTracker */;
+			targetProxy = A10000000000000000007001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A10000000000000000004001 /* Debug */ = {
@@ -278,6 +351,38 @@
 			};
 			name = "Debug Shared";
 		};
+		A10000000000000000004005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.patycu.kiwitracker.accessibilitytests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = KiwiTracker;
+			};
+			name = Debug;
+		};
+		A10000000000000000004006 /* Debug Shared */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.patycu.kiwitracker.accessibilitytests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = KiwiTracker;
+			};
+			name = "Debug Shared";
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -295,6 +400,15 @@
 			buildConfigurations = (
 				A10000000000000000004003 /* Debug */,
 				A10000000000000000004004 /* Debug Shared */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A10000000000000000003003 /* Build configuration list for PBXNativeTarget "KiwiTrackerAccessibilityTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000004005 /* Debug */,
+				A10000000000000000004006 /* Debug Shared */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

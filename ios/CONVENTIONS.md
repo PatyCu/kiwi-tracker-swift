@@ -13,7 +13,7 @@ this way: the [architecture principles](../docs/architecture.md) and the
 - Minimum iOS 26, iPhone, portrait.
 - supabase-swift v2 is the only production dependency. Row types are generated
   from the schema as plain `Codable` structs (`make db-types`).
-- Tests use Swift Testing.
+- Tests use Swift Testing, except the accessibility tests: UI tests need XCTest.
 
 ## Modules
 
@@ -91,11 +91,19 @@ Tests apply the principle that
   behavior it checks, in words.
 - Code, tests and their comments never mention the reference app.
 
-| Target         | What                                                             | With                                              |
-| -------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| `KiwiDomain`   | Every rule, with the behaviors its spec lists.                   | No mocks                                          |
-| `KiwiData`     | Row ↔ model and error mapping, Session restore and clearing.     | Stub JSON payloads, in-memory Session storage     |
-| `KiwiFeatures` | Model state transitions: load, retry, a failed save keeps input. | In-memory stores                                  |
+| Target                          | What                                                                                                                                                                     | With                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `KiwiDomain`                    | Every rule, with the behaviors its spec lists.                                                                                                                           | No mocks                                      |
+| `KiwiData`                      | Row ↔ model and error mapping, Session restore and clearing.                                                                                                             | Stub JSON payloads, in-memory Session storage |
+| `KiwiFeatures`                  | Model state transitions: load, retry, a failed save keeps input.                                                                                                         | In-memory stores                              |
+| `KiwiTrackerAccessibilityTests` | Each screen passes `performAccessibilityAudit()` at the standard and the largest accessibility text size, and is reached by the VoiceOver labels its requirements state. | The app launched on the preview stores        |
+
+Each feature adds a `<Screen>Tests` file in `KiwiTrackerAccessibilityTests` for
+its screens: launch with `XCUIApplication.launchedOnFixtures(at:)` at both
+`TextSize`s, open the screen, run the audit, and assert each label a requirement
+states, citing its ID (`// Covers: …`). A screen that needs data the preview
+stores lack extends them, so previews and these tests share one fixture set.
+Only `DEBUG` builds read the fixture launch argument.
 
 KiwiKit's tests run outside the app, so the Keychain refuses them
 (`errSecMissingEntitlement`): code that touches it is checked on the simulator.
@@ -121,4 +129,5 @@ make lint    # swift format lint --strict, plus scripts/check-conventions.sh
 make build   # xcodebuild, warnings are errors
 make test    # Swift Testing for KiwiKit; prints compile errors, failing tests and the counts
 make test ONLY=KiwiFeaturesTests/PetsModelTests     # one suite (or Target/Suite/test)
+make test-a11y   # only the accessibility tests, on the simulator; `make test` skips them
 ```
