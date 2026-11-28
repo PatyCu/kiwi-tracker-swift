@@ -49,4 +49,5 @@ Used by `/wayfinder`. The **map** is an issue labelled `wayfinder:map`, holding 
 - **Blocking**: as in **Blocking** above.
 - **Frontier**: the map's open sub-issues with no open blocker and no assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
-- **Resolve**: comment the answer, close the issue, then add a gist and link to the map's Decisions-so-far.
+- **Resolve**: comment the answer, close the issue as **Close** says, then add a gist and link to the map's Decisions-so-far. If the answer changes anything the map's Notes or an open ticket's Question states, rewrite that text in the same step.
+- **Close**: a ticket that changes repo files closes through its wrap-up commit (`(closes #n)`); any other closes on resolution.
