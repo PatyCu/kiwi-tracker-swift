@@ -4,7 +4,7 @@ import KiwiDomain
 import SwiftUI
 
 /// The Pets tab: the Household's Pets as a row of selector cards, the first selected by default,
-/// then the add card, above a placeholder for the selected Pet's overview. Selecting a card changes
+/// then the add card, above the selected Pet's overview. Selecting a card changes
 /// the selection in place, without pushing a screen; its Edit button opens the Pet's details sheet.
 /// With no Pets, the no-pets card.
 struct PetsScreen: View {
@@ -72,12 +72,7 @@ struct PetsScreen: View {
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
         .padding(.bottom, 24)
-        // The Pet overview screen (#25) replaces this.
-        PlaceholderCard(
-          title: "Overview",
-          description: "This screen arrives in a later migration phase.",
-          systemImage: "pawprint"
-        )
+        PetOverviewSection(pet: selected)
       }
       .padding()
     }
