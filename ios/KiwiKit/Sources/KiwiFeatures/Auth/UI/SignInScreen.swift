@@ -5,7 +5,7 @@ import SwiftUI
 /// Email and password sign-in, shown until someone is signed in.
 struct SignInScreen: View {
   private enum Field {
-    case email, password
+    case email, password, visiblePassword
   }
 
   @State private var form: PasswordSignInForm
@@ -54,26 +54,34 @@ struct SignInScreen: View {
         .inputFieldStyle()
         fieldLabel("PASSWORD")
         HStack(spacing: 0) {
-          passwordInput
-            .accessibilityLabel("Password")
-            .textContentType(.password)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.go)
-            .disabled(form.signingIn)
-            .focused($focusedField, equals: .password)
-            .onSubmit(submit)
-            .padding(14)
+          // Both fields stay on screen, the one not in use hidden: a secure field leaving the
+          // screen with text in it makes iOS offer to save or update the password.
+          ZStack {
+            SecureField("Password", text: $form.password, prompt: Text(""))
+              .textContentType(.password)
+              .focused($focusedField, equals: .password)
+              .shownWhen(!passwordVisible)
+            TextField("Password", text: $form.password, prompt: Text(""))
+              .focused($focusedField, equals: .visiblePassword)
+              .shownWhen(passwordVisible)
+          }
+          .accessibilityLabel("Password")
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
+          .submitLabel(.go)
+          .disabled(form.signingIn)
+          .onSubmit(submit)
+          .padding(14)
           // The icon shows the current state: an open, tinted eye while the password is visible.
           Toggle("Show password", isOn: $passwordVisible)
             .toggleStyle(PasswordVisibilityToggleStyle())
         }
         .fixedSize(horizontal: false, vertical: true)
         .inputFieldStyle()
-        .onChange(of: passwordVisible) {
-          // Swapping the field drops focus; give it back so the keyboard stays up.
-          guard focusedField == .password else { return }
-          Task { focusedField = .password }
+        .onChange(of: passwordVisible) { _, visible in
+          // Move focus to the field now shown, so the keyboard stays up.
+          guard focusedField == .password || focusedField == .visiblePassword else { return }
+          focusedField = visible ? .visiblePassword : .password
         }
         if let error = form.error {
           Text(error)
@@ -110,14 +118,6 @@ struct SignInScreen: View {
     }
   }
 
-  @ViewBuilder private var passwordInput: some View {
-    if passwordVisible {
-      TextField("Password", text: $form.password, prompt: Text(""))
-    } else {
-      SecureField("Password", text: $form.password, prompt: Text(""))
-    }
-  }
-
   private func fieldLabel(_ text: String) -> some View {
     Text(text)
       .font(.caption2.weight(.heavy))
@@ -151,6 +151,13 @@ private struct PasswordVisibilityToggleStyle: ToggleStyle {
 }
 
 extension View {
+  /// Hidden, untappable and left out of VoiceOver unless `shown`, while staying on screen.
+  fileprivate func shownWhen(_ shown: Bool) -> some View {
+    opacity(shown ? 1 : 0)
+      .allowsHitTesting(shown)
+      .accessibilityHidden(!shown)
+  }
+
   fileprivate func inputFieldStyle() -> some View {
     // Body rather than smaller: a filled secure field shrinks to its text's height, which
     // smaller text makes too short a tap target.
