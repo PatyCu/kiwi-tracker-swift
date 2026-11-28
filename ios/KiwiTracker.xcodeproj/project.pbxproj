@@ -11,14 +11,6 @@
 		A1000000000000000000B002 /* KiwiFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000C002 /* KiwiFeatures */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXFileReference section */
-		A1000000000000000000D001 /* KiwiTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KiwiTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1000000000000000000D002 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
-		A1000000000000000000D003 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
-		A1000000000000000000D004 /* KiwiKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = KiwiKit; sourceTree = "<group>"; };
-		A1000000000000000000D005 /* KiwiTrackerAccessibilityTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiwiTrackerAccessibilityTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-/* End PBXFileReference section */
-
 /* Begin PBXContainerItemProxy section */
 		A10000000000000000007001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -28,6 +20,14 @@
 			remoteInfo = KiwiTracker;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A1000000000000000000D001 /* KiwiTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KiwiTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000D002 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+		A1000000000000000000D003 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		A1000000000000000000D004 /* KiwiKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = KiwiKit; sourceTree = "<group>"; };
+		A1000000000000000000D005 /* KiwiTrackerAccessibilityTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiwiTrackerAccessibilityTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		A1000000000000000000E002 /* Exceptions for "KiwiTracker" folder in "KiwiTracker" target */ = {
