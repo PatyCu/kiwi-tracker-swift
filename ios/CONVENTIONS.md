@@ -90,6 +90,8 @@ Tests apply the principle that
 - A suite is named after the Swift unit it tests, and a test after the spec
   behavior it checks, in words.
 - Code, tests and their comments never mention the reference app.
+- The accessibility audits are the only UI tests. Behaviour only a screen
+  shows is covered by the developer's check before wrap-up, not by a test.
 
 | Target                          | What                                                                                                                                                                     | With                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |

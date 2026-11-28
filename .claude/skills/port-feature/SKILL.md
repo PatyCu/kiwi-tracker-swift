@@ -18,6 +18,13 @@ If `.reference/kiwi-tracker` is missing, recreate it with
 out `c6db92f` detached and remove `origin`; never read or run
 `../kiwi-tracker` instead.
 
+## Checking a built feature against its requirements
+
+Run `.claude/skills/req-coverage/scripts/req-coverage.sh report` first. Read
+the app's code for the uncovered IDs. For a covered ID, read only its test, to
+confirm the test asserts the behaviour. Raise every reference behaviour that
+clashes with iOS conventions as a requirement change (ADR 0009).
+
 ## 1. Read the reference
 
 - Read it with absolute paths or `git -C .reference/kiwi-tracker`, keeping the

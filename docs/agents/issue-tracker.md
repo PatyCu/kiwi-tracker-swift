@@ -22,7 +22,7 @@ The next feature is the lowest-numbered open feature issue with no open blocker,
 Check the target once per session with `gh repo view --json nameWithOwner`: it must be `PatyCu/kiwi-tracker-swift`.
 
 - **Create**: `gh issue create --title "..." --body-file <file> --label <label> --milestone "<name>"`; add `--parent <n>` for a ticket and `--blocked-by <n>,<n>` when it waits on others.
-- **Read**: `gh issue view <n> --json number,title,body,labels,assignees,state,comments`.
+- **Read**: `gh issue view <n> --json number,title,body,labels,assignees,state,comments`. `--comments` alone prints no body.
 - **List**: `gh issue list --state open --json number,title,labels,assignees`, with `--label` to filter.
 - **Sub-issues**: `gh issue edit <parent> --add-sub-issue <child>`.
 - **Blocking**: GitHub's issue dependencies (`gh issue edit <n> --add-blocked-by <blocker>`). A ticket is unblocked when every blocker is closed: `gh api repos/PatyCu/kiwi-tracker-swift/issues/<n> --jq .issue_dependencies_summary.blocked_by` is 0.

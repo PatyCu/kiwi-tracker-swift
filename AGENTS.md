@@ -35,7 +35,7 @@ conventions of the part being changed ([iOS](ios/CONVENTIONS.md),
 
 ### Issue tracker
 
-The roadmap is this repo's GitHub milestones; features, their tickets and bugs are GitHub issues in them. Read `docs/agents/issue-tracker.md` before opening, labelling or closing an issue or a milestone.
+The roadmap is this repo's GitHub milestones; features, their tickets and bugs are GitHub issues in them. Read `docs/agents/issue-tracker.md` before reading, opening, labelling or closing an issue or a milestone.
 
 ### Triage labels
 

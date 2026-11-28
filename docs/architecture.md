@@ -17,7 +17,9 @@ the exception.
    conventions for its chrome. A custom control, or any other intentional
    difference from the reference, is confirmed by the developer and recorded
    in the feature's spec. Names and copy that principle 1 sets aren't such
-   differences.
+   differences. Where a reference behaviour clashes with the platform's
+   conventions, the platform wins: the requirement changes, confirmed by the
+   developer. ([ADR 0009](adr/0009-platform-conventions-over-reference-behaviour.md))
 
 ## System
 
