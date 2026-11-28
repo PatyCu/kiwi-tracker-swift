@@ -24,10 +24,11 @@ Closing the photo picker without choosing leaves the sheet as it was.
 
 ### PHOTO-004: A picked photo is framed by the Member
 Status: active
-Migration: same
-Source: src/modules/pets/media/pickPetPhoto.ts
+Migration: changed
+Source: decision
+Note: the Expo app used the system crop, which also zooms.
 
-A picked photo opens in a square the Member moves and scales before choosing it, and the sheet then shows it exactly as it will be stored.
+A picked photo opens in a sheet under a rounded square as wide as its shorter side, which the Member moves, without zooming, before choosing it; the details sheet then shows it exactly as it will be stored.
 
 ### PHOTO-005: A photo that can't be read is reported
 Status: active
