@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Finish the current piece of work, from final checks to a clean worktree. Validates, updates the GitHub issues and the plan, commits, pushes to main or opens a PR, confirms the shared Supabase project already has its migrations, and cleans up the branch. Use when the developer says "wrap up", "wrap it up" or "let's wrap up".
+description: Finish the current piece of work, from final checks to a clean worktree. Validates, updates the GitHub issues and milestones, commits, pushes to main or opens a PR, confirms the shared Supabase project already has its migrations, and cleans up the branch. Use when the developer says "wrap up", "wrap it up" or "let's wrap up".
 ---
 
 # Wrap up
@@ -21,7 +21,7 @@ Stop and report to the developer whenever a step fails. Don't skip ahead.
 
 ## 2. Update the tracker
 
-The commit message closes the issues this work finishes (`CONTRIBUTING.md#commit`). Tick off the plan's features whose issue that closes in `docs/migration-plan.md`, and if that finishes the phase, update **Current phase**. See `docs/agents/issue-tracker.md`.
+The commit message closes the issues this work finishes (`CONTRIBUTING.md#commit`). If that closes a milestone's last open issue, close the milestone. See `docs/agents/issue-tracker.md`.
 
 If the work touched tests or requirements, run `.claude/skills/req-coverage/scripts/req-coverage.sh`; it must pass.
 

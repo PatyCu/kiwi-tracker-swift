@@ -4,20 +4,24 @@ Where the engineering skills (`to-tickets`, `to-spec`, `triage`, `wayfinder`) re
 
 ## How the work is organised
 
-- **Roadmap**: [`docs/migration-plan.md`](../migration-plan.md): phases, one checklist line per feature, and each phase's exit check.
-- **Feature**: one issue, opened when work on the feature starts, never ahead of it. The feature's line in the plan then links to it: `- [ ] Pet overview screen (KIW-26) — [#12](https://github.com/PatyCu/kiwi-tracker-swift/issues/12)`. Its body is the spec once `/to-spec` writes it.
+- **Roadmap**: the repo's [milestones](https://github.com/PatyCu/kiwi-tracker-swift/milestones), one per release tier, worked in the order they were created: MVP: Parity first, then the post-parity tiers. In MVP: Parity, each area (Pets, Pet events, Health status & Today, Calendar) ends with a check issue blocked by every other issue in the area, and the next area's first features are blocked by that check.
+- **Feature**: one issue in its milestone, opened as soon as the work is decided, ahead of starting it, and blocked by the features it builds on. Its body is the spec once `/to-spec` writes it.
 - **Spec**: the feature issue's body. Its `## Requirements` section lists the [requirement](../requirements/) IDs it satisfies and never restates them. Its Implementation Decisions name only the fields, columns and cases the feature uses now.
 - **Ticket**: one sub-issue of the feature per piece of work, in delivery order. A feature that is one piece of work has none; its issue is its only ticket.
 - **Bug**: an issue labelled `bug`, saying what goes wrong and where it was found. Before it's fixed, a comment answers "why didn't the tests catch it?". Open bugs come before the next ticket.
-- **After parity**: an improvement that would change the reference app's behaviour is an issue labelled `after-parity`, left until Phase 7 is done.
+- **After parity**: an improvement that would change the reference app's behaviour is an issue labelled `after-parity`, left until the MVP: Parity milestone is closed.
 - **State**: a triage label from [`triage-labels.md`](triage-labels.md) until work starts, then assigned to the developer (`--add-assignee @me`) while in progress. Decided work starts at `ready-for-agent` or `ready-for-human`.
-- **Done**: closed by the commit that finishes it: its one-line message ends with `(closes #n)`, and pushing to `main` closes the issue. A feature closes with its last ticket, and its line in the plan is ticked off in that commit.
+- **Done**: closed by the commit that finishes it: its one-line message ends with `(closes #n)`, and pushing to `main` closes the issue. A feature closes with its last ticket. A milestone is closed (`gh api -X PATCH repos/PatyCu/kiwi-tracker-swift/milestones/<n> -f state=closed`) once its last issue is.
+
+## Order
+
+The next feature is the lowest-numbered open feature issue with no open blocker, in the earliest open milestone. Open bugs come first.
 
 ## Commands
 
 Check the target once per session with `gh repo view --json nameWithOwner`: it must be `PatyCu/kiwi-tracker-swift`.
 
-- **Create**: `gh issue create --title "..." --body-file <file> --label <label>`; add `--parent <n>` for a ticket and `--blocked-by <n>,<n>` when it waits on others.
+- **Create**: `gh issue create --title "..." --body-file <file> --label <label> --milestone "<name>"`; add `--parent <n>` for a ticket and `--blocked-by <n>,<n>` when it waits on others.
 - **Read**: `gh issue view <n> --json number,title,body,labels,assignees,state,comments`.
 - **List**: `gh issue list --state open --json number,title,labels,assignees`, with `--label` to filter.
 - **Sub-issues**: `gh issue edit <parent> --add-sub-issue <child>`.
@@ -28,7 +32,7 @@ Check the target once per session with `gh repo view --json nameWithOwner`: it m
 
 ### When a skill says "publish to the issue tracker"
 
-Create an issue: a feature (and link it from its line in the plan), a ticket as a sub-issue of its feature, or a bug. Add a feature to the plan only for decided work that isn't there yet.
+Create an issue: a feature in its milestone (only for decided work), a ticket as a sub-issue of its feature, or a bug.
 
 ### When a skill says "fetch the relevant ticket"
 

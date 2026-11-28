@@ -17,7 +17,7 @@ conventions of the part being changed ([iOS](ios/CONVENTIONS.md),
 
 - Never change anything outside this folder. The Expo app's own checkout (`../kiwi-tracker`) and repo stay untouched: don't write, run, install or commit there.
 - Read and run the Expo app only from `.reference/kiwi-tracker`, a git-ignored copy pinned to its frozen commit (`c6db92f`); copy anything this repo needs out of it. Follow `.claude/skills/port-feature/SKILL.md` to port a capability.
-- `docs/migration-plan.md` says which migration phase is current and what's left in it. Work within the current phase, and follow its ground rules.
+- The [MVP: Parity milestone](https://github.com/PatyCu/kiwi-tracker-swift/milestone/1) says what's left before iOS parity; `docs/agents/issue-tracker.md` says which issue comes next.
 
 ## Workflow
 
@@ -34,7 +34,7 @@ conventions of the part being changed ([iOS](ios/CONVENTIONS.md),
 
 ### Issue tracker
 
-`docs/migration-plan.md` is the roadmap; features, their tickets and bugs are GitHub issues in this repo. Read `docs/agents/issue-tracker.md` before opening, labelling or closing an issue, or changing a checkbox in the plan.
+The roadmap is this repo's GitHub milestones; features, their tickets and bugs are GitHub issues in them. Read `docs/agents/issue-tracker.md` before opening, labelling or closing an issue or a milestone.
 
 ### Triage labels
 

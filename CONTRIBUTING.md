@@ -14,17 +14,21 @@ change is checked against the [architecture principles](docs/architecture.md).
 - [docs/accounts.md](docs/accounts.md): setting up Accounts, Households and
   Members.
 - [docs/requirements/](docs/requirements/): what the app does, one ID per behaviour.
-- [docs/migration-plan.md](docs/migration-plan.md): the roadmap, with each
-  feature, its tickets and the bugs in
+- [GitHub milestones](https://github.com/PatyCu/kiwi-tracker-swift/milestones): the roadmap, with each
+  feature, its tickets and the bugs as
   [GitHub Issues](docs/agents/issue-tracker.md).
 - [AGENTS.md](AGENTS.md) and [ios/AGENTS.md](ios/AGENTS.md): what only agents
   need.
 
 ## Plan
 
-- The roadmap is `docs/migration-plan.md`; features, tickets and bugs are
-  GitHub issues, as [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)
-  describes. Don't use GitHub Projects or Linear.
+- The roadmap is GitHub milestones, worked in order; features, tickets and
+  bugs are GitHub issues in them, as
+  [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) describes. Don't
+  use GitHub Projects or Linear.
+- Whatever a change needs from the Expo app is copied from
+  `.reference/kiwi-tracker`, never used in place.
+- Each port ships with tests for the behaviors its spec lists.
 - A behaviour is decided in [docs/requirements/](docs/requirements/) before it's built:
   a spec lists the requirement IDs it satisfies, and each test names the IDs
   it proves.
@@ -57,7 +61,7 @@ change is checked against the [architecture principles](docs/architecture.md).
   sentences on the context, the decision and why.
 - Each Markdown document has one purpose; link to another document rather than
   copying from it. Document a capability when it's done, not while it's
-  planned: `docs/migration-plan.md` is the one planning document.
+  planned: planned work lives only in GitHub issues.
 
 ## Validate
 

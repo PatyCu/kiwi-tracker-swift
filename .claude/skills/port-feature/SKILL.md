@@ -13,8 +13,10 @@ ADRs in `docs/adr/`.
 Porting is code, so it runs under `/implement`, once the developer has approved
 the spec by running it (`AGENTS.md#workflow`).
 
-If `.reference/kiwi-tracker` is missing, recreate it as `docs/migration-plan.md`
-Phase 0 describes; never read or run `../kiwi-tracker` instead.
+If `.reference/kiwi-tracker` is missing, recreate it with
+`git clone --no-hardlinks ../kiwi-tracker .reference/kiwi-tracker`, then check
+out `c6db92f` detached and remove `origin`; never read or run
+`../kiwi-tracker` instead.
 
 ## 1. Read the reference
 
