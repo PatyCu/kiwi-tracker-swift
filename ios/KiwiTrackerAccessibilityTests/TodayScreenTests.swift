@@ -13,6 +13,6 @@ final class TodayScreenTests: XCTestCase {
     let app = XCUIApplication.launchedOnFixtures(at: size)
 
     XCTAssert(app.navigationBars.firstMatch.waitForExistence(timeout: 10))
-    try app.performAccessibilityAudit()
+    try app.auditScreen()
   }
 }

@@ -34,23 +34,31 @@ struct SignInScreen: View {
           .foregroundStyle(Palette.muted)
           .padding(.top, 8)
         fieldLabel("EMAIL")
-        TextField(
-          "Email",
-          text: $form.email,
-          prompt: Text(verbatim: "you@example.com").foregroundStyle(Palette.muted)
-        )
-        .textContentType(.username)
-        .keyboardType(.emailAddress)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .submitLabel(.next)
-        .focused($focusedField, equals: .email)
-        .onSubmit { focusedField = .password }
-        .padding(14)
-        .inputFieldStyle()
+        TextField("Email", text: $form.email, prompt: Text(""))
+          // The visible "EMAIL" above is hidden from VoiceOver, so the field carries its name.
+          .accessibilityLabel("Email")
+          // Drawn by the screen rather than as the field's prompt, whose UIKit label the
+          // accessibility audit reports as clipped at any text size.
+          .background(alignment: .leading) {
+            if form.email.isEmpty {
+              Text(verbatim: "you@example.com")
+                .foregroundStyle(Palette.muted)
+                .accessibilityHidden(true)
+            }
+          }
+          .textContentType(.username)
+          .keyboardType(.emailAddress)
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
+          .submitLabel(.next)
+          .focused($focusedField, equals: .email)
+          .onSubmit { focusedField = .password }
+          .padding(14)
+          .inputFieldStyle()
         fieldLabel("PASSWORD")
         HStack(spacing: 0) {
           passwordInput
+            .accessibilityLabel("Password")
             .textContentType(.password)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -147,7 +155,9 @@ private struct PasswordVisibilityToggleStyle: ToggleStyle {
 
 extension View {
   fileprivate func inputFieldStyle() -> some View {
-    font(.callout)
+    // Body rather than smaller: a filled secure field shrinks to its text's height, which
+    // smaller text makes too short a tap target.
+    font(.body)
       .foregroundStyle(Palette.text)
       .frame(minHeight: 50)
       .background(Palette.surface2, in: .rect(cornerRadius: 14))

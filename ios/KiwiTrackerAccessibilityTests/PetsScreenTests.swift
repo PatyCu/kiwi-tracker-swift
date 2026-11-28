@@ -37,13 +37,7 @@ final class PetsScreenTests: XCTestCase {
     let app = openPets(at: size)
 
     XCTAssert(app.staticTexts["Overview"].waitForExistence(timeout: 10))
-    // Text scrolled under the translucent tab bar and the home indicator is measured against
-    // them, so contrast found there isn't the screen's own.
-    let tabBarTop = app.tabBars.firstMatch.frame.minY
-    try app.performAccessibilityAudit { issue in
-      guard issue.auditType == .contrast, let element = issue.element else { return false }
-      return element.frame.maxY > tabBarTop
-    }
+    try app.auditScreen()
   }
 
   @MainActor private func openPets(at size: TextSize) -> XCUIApplication {

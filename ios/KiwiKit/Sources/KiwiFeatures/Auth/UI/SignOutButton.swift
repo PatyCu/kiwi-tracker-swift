@@ -18,11 +18,16 @@ struct SignOutButton: View {
 
   var body: some View {
     VStack(spacing: 10) {
-      Button("Sign out") {
+      Button {
         Task { await model.signOut(with: session.signOut) }
+      } label: {
+        Text("Sign out")
+          .font(.subheadline.bold())
+          .foregroundStyle(Palette.coral)
+          .frame(minWidth: 44, minHeight: 44)
+          .contentShape(.rect)
       }
-      .font(.subheadline.bold())
-      .foregroundStyle(Palette.coral)
+      .buttonStyle(.plain)
       .disabled(model.signingOut)
       if let error = model.error {
         Text(error)

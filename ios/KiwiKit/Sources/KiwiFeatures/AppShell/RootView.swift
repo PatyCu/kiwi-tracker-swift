@@ -137,10 +137,31 @@ extension View {
 
 #if DEBUG
   extension RootView {
-    /// Signed in as the preview Member, with the preview Household and Pets, and no backend:
-    /// the app's root for the accessibility tests.
-    public static func fixtures() -> RootView {
-      signedIn(.loads(.preview))
+    /// A state the app can open in on fixture data, with no backend.
+    public enum Fixture: String, Sendable {
+      /// Signed in as the preview Member, with the preview Household and Pets.
+      case signedIn
+      /// On sign-in, where signing in fails with invalid credentials.
+      case signedOut
+      case signInUnavailable
+      case noHousehold
+      /// Signed in, waiting for a Household that never loads.
+      case loadingHousehold
+    }
+
+    /// The app's root in `fixture`, for previews and the accessibility tests.
+    public static func fixtures(_ fixture: Fixture = .signedIn) -> RootView {
+      switch fixture {
+      case .signedIn: signedIn(.loads(.preview))
+      case .signedOut:
+        RootView(
+          auth: PreviewPasswordAuth(outcome: .fails(.invalidCredentials)),
+          households: PreviewHouseholdStore(), pets: PreviewPetStore(),
+          photos: PreviewPetPhotoStore())
+      case .signInUnavailable: RootView(signInUnavailable: PreviewPasswordAuth.setupError)
+      case .noHousehold: signedIn(.missing)
+      case .loadingHousehold: signedIn(.staysLoading)
+      }
     }
   }
 
@@ -154,9 +175,7 @@ extension View {
   }
 
   #Preview("Signed out") {
-    RootView(
-      auth: PreviewPasswordAuth(), households: PreviewHouseholdStore(), pets: PreviewPetStore(),
-      photos: PreviewPetPhotoStore())
+    RootView.fixtures(.signedOut)
   }
 
   #Preview("Signed in") {
@@ -164,7 +183,7 @@ extension View {
   }
 
   #Preview("Loading the household") {
-    signedIn(.staysLoading)
+    RootView.fixtures(.loadingHousehold)
   }
 
   #Preview("Household error") {
@@ -172,10 +191,10 @@ extension View {
   }
 
   #Preview("No household") {
-    signedIn(.missing)
+    RootView.fixtures(.noHousehold)
   }
 
   #Preview("Sign-in unavailable") {
-    RootView(signInUnavailable: PreviewPasswordAuth.setupError)
+    RootView.fixtures(.signInUnavailable)
   }
 #endif

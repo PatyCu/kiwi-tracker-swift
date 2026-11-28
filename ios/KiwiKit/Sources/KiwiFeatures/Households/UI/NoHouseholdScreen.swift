@@ -21,6 +21,18 @@ struct NoHouseholdScreen<SignOut: View>: View {
   }
 
   var body: some View {
+    // Scrolls when large text makes it taller than the screen.
+    ScrollView {
+      content
+        .padding(24)
+        .frame(maxWidth: .infinity)
+    }
+    .defaultScrollAnchor(.center, for: .alignment)
+    .scrollBounceBehavior(.basedOnSize)
+    .background(Palette.bg)
+  }
+
+  private var content: some View {
     VStack(spacing: 10) {
       Text("This account isn't in a household yet")
         .font(.title2.bold())
@@ -43,9 +55,6 @@ struct NoHouseholdScreen<SignOut: View>: View {
       .padding(.top, 12)
     }
     .multilineTextAlignment(.center)
-    .padding(24)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Palette.bg)
   }
 }
 

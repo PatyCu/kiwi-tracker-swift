@@ -8,10 +8,12 @@ struct KiwiTrackerApp: App {
 
   init() {
     #if DEBUG
-      // The accessibility tests launch with this argument (FixtureLaunch.swift) to run on fixture
-      // data, with no backend.
-      if ProcessInfo.processInfo.arguments.contains("-KiwiFixtures") {
-        root = .fixtures()
+      // The accessibility tests launch with this argument (FixtureLaunch.swift), optionally
+      // followed by a `RootView.Fixture`, to run on fixture data, with no backend.
+      let arguments = ProcessInfo.processInfo.arguments
+      if let flag = arguments.firstIndex(of: "-KiwiFixtures") {
+        let state = arguments.dropFirst(flag + 1).first.flatMap(RootView.Fixture.init(rawValue:))
+        root = .fixtures(state ?? .signedIn)
         return
       }
     #endif
