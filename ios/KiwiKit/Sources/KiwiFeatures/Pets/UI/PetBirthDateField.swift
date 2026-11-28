@@ -19,11 +19,15 @@ struct PetBirthDateField: View {
             isPicking.toggle()
           }
           .buttonStyle(.bordered)
-          Button("Clear date", systemImage: "xmark.circle.fill") {
+          Button {
             self.birthDate = nil
             isPicking = false
+          } label: {
+            Image(systemName: "xmark.circle.fill")
+              .frame(minWidth: 44, minHeight: 44)
+              .contentShape(.rect)
           }
-          .labelStyle(.iconOnly)
+          .accessibilityLabel("Clear date")
           .foregroundStyle(Palette.muted)
           .buttonStyle(.borderless)
         }

@@ -10,8 +10,10 @@ struct HouseholdSection: View {
   var body: some View {
     // Always set inside the tabs; see `EnvironmentValues.household`.
     if let household {
-      Section("Household") {
+      Section {
         LabeledContent("Alias", value: household.alias)
+      } header: {
+        FormSectionHeader("Household")
       }
     }
   }

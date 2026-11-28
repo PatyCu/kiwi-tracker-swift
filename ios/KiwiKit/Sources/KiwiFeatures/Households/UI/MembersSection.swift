@@ -9,7 +9,7 @@ struct MembersSection: View {
   private let loadError: LocalizedStringResource = "Could not load the members."
 
   var body: some View {
-    Section("Members") {
+    Section {
       switch model.state {
       case .loading:
         Text("Loading…").foregroundStyle(Palette.muted)
@@ -32,6 +32,8 @@ struct MembersSection: View {
           }
         }
       }
+    } header: {
+      FormSectionHeader("Members")
     }
     // Started outside the view's task so switching tabs mid-load doesn't cancel it.
     .onAppear { Task { await model.loadOnce() } }

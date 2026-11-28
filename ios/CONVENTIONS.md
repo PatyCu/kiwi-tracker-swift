@@ -99,9 +99,10 @@ Tests apply the principle that
 | `KiwiTrackerAccessibilityTests` | Each screen passes `performAccessibilityAudit()` at the standard and the largest accessibility text size, and is reached by the VoiceOver labels its requirements state. | The app launched on the preview stores        |
 
 Each feature adds a `<Screen>Tests` file in `KiwiTrackerAccessibilityTests` for
-its screens: launch with `XCUIApplication.launchedOnFixtures(at:)` at both
-`TextSize`s, open the screen, run the audit, and assert each label a requirement
-states, citing its ID (`// Covers: …`). A screen that needs data the preview
+its screens: launch with `XCUIApplication.launchedOnFixtures(_:at:)` at both
+`TextSize`s, in the `FixtureState` the screen needs, open the screen, run
+`auditScreen(at:)`, and assert each label a requirement states, citing its ID
+(`// Covers: …`). `auditScreen(at:)` documents the only issues it leaves out. A screen that needs data the preview
 stores lack extends them, so previews and these tests share one fixture set.
 Only `DEBUG` builds read the fixture launch argument.
 

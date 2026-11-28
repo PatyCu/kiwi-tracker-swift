@@ -12,11 +12,11 @@ final class LoadingViewTests: XCTestCase {
   }
 
   @MainActor func testPassesTheAccessibilityAuditAtTheStandardTextSize() throws {
-    try openLoading(at: .standard).auditScreen()
+    try openLoading(at: .standard).auditScreen(at: .standard)
   }
 
   @MainActor func testPassesTheAccessibilityAuditAtTheLargestAccessibilityTextSize() throws {
-    try openLoading(at: .largestAccessibility).auditScreen()
+    try openLoading(at: .largestAccessibility).auditScreen(at: .largestAccessibility)
   }
 
   @MainActor private func assertReadAsLoading(at size: TextSize) {

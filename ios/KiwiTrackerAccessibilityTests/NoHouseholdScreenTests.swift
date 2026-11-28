@@ -12,6 +12,6 @@ final class NoHouseholdScreenTests: XCTestCase {
   @MainActor private func auditNoHousehold(at size: TextSize) throws {
     let app = XCUIApplication.launchedOnFixtures(.noHousehold, at: size)
     XCTAssert(app.buttons["Check again"].waitForExistence(timeout: 10))
-    try app.auditScreen()
+    try app.auditScreen(at: size)
   }
 }

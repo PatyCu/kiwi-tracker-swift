@@ -2,18 +2,23 @@ import KiwiDesign
 import SwiftUI
 
 /// System, Light or Dark in Settings: one row per choice with a radio button, the selected one
-/// filled, plus an icon per choice.
+/// filled, plus an icon per choice. VoiceOver reads the rows as one choice: a group named
+/// Appearance whose chosen row is selected.
 struct AppearanceSection: View {
   @Environment(\.appearance) private var appearance
 
   var body: some View {
-    Section("Appearance") {
+    Section {
       ForEach(Appearance.allCases, id: \.self) { option in
         AppearanceRow(option: option, isSelected: appearance.wrappedValue == option) {
           appearance.wrappedValue = option
         }
       }
+    } header: {
+      FormSectionHeader("Appearance")
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel("Appearance")
   }
 }
 

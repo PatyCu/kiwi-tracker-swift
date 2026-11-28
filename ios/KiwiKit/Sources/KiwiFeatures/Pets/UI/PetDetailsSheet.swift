@@ -44,20 +44,22 @@ struct PetDetailsSheet: View {
         .listRowBackground(Color.clear)
         Section {
           TextField("Name", text: $form.name, prompt: Text("e.g. Miso"))
+            .accessibilityLabel("Name")
             .focused($nameFocused)
             .submitLabel(.done)
         } header: {
-          Text("Name")
+          FormSectionHeader("Name")
         }
         Section {
           PetSpeciesPicker(species: $form.species)
         } header: {
-          Text("Species")
+          FormSectionHeader("Species")
         }
         Section {
           TextField("Breed", text: $form.breed, prompt: Text("e.g. European shorthair"))
+            .accessibilityLabel("Breed")
         } header: {
-          Text("Breed")
+          FormSectionHeader("Breed")
         }
         Section {
           PetBirthDateField(birthDate: $form.birthDate)
@@ -85,7 +87,7 @@ struct PetDetailsSheet: View {
         }
       }
     }
-    .tint(Palette.kiwi)
+    .tint(Palette.kiwiText)
     .interactiveDismissDisabled(form.isSaving)
     .onAppear { nameFocused = true }
     .task { await form.loadStoredPhoto() }
@@ -174,7 +176,7 @@ nonisolated private struct PetPhotoLabel: View {
       .clipShape(.rect(cornerRadius: 28))
       Text(label)
         .font(.footnote.bold())
-        .foregroundStyle(Palette.kiwi)
+        .foregroundStyle(Palette.kiwiText)
     }
     .frame(maxWidth: .infinity)
     .contentShape(.rect)

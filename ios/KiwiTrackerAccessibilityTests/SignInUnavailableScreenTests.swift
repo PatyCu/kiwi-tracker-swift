@@ -12,6 +12,6 @@ final class SignInUnavailableScreenTests: XCTestCase {
   @MainActor private func auditSignInUnavailable(at size: TextSize) throws {
     let app = XCUIApplication.launchedOnFixtures(.signInUnavailable, at: size)
     XCTAssert(app.staticTexts["Sign-in is not available"].waitForExistence(timeout: 10))
-    try app.auditScreen()
+    try app.auditScreen(at: size)
   }
 }

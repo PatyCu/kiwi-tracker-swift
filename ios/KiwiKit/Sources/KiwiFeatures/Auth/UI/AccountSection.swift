@@ -27,7 +27,7 @@ struct AccountSection: View {
         }
         .disabled(model.signingOut)
       } header: {
-        Text("Account")
+        FormSectionHeader("Account")
       } footer: {
         if let error = model.error {
           Text(error).foregroundStyle(Palette.coral)

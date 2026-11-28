@@ -2,24 +2,20 @@ import XCTest
 
 final class SignInScreenTests: XCTestCase {
   @MainActor func testPassesTheAccessibilityAuditAtTheStandardTextSize() throws {
-    let app = openSignIn(at: .standard)
-    try app.auditScreen()
+    try openSignIn(at: .standard).auditScreen(at: .standard)
   }
 
   @MainActor func testPassesTheAccessibilityAuditAtTheLargestAccessibilityTextSize() throws {
-    let app = openSignIn(at: .largestAccessibility)
-    try app.auditScreen()
+    try openSignIn(at: .largestAccessibility).auditScreen(at: .largestAccessibility)
   }
 
   @MainActor func testPassesTheAccessibilityAuditWithTheErrorAtTheStandardTextSize() throws {
-    let app = failSignIn(at: .standard)
-    try app.auditScreen()
+    try failSignIn(at: .standard).auditScreen(at: .standard)
   }
 
   @MainActor
   func testPassesTheAccessibilityAuditWithTheErrorAtTheLargestAccessibilityTextSize() throws {
-    let app = failSignIn(at: .largestAccessibility)
-    try app.auditScreen()
+    try failSignIn(at: .largestAccessibility).auditScreen(at: .largestAccessibility)
   }
 
   @MainActor private func openSignIn(at size: TextSize) -> XCUIApplication {
@@ -36,7 +32,7 @@ final class SignInScreenTests: XCTestCase {
     email.typeText("alex@kiwi.test")
     let password = app.secureTextFields["Password"]
     password.tap()
-    password.typeText("wrong")
+    password.typeText("wrong-password")
     let textsBefore = app.staticTexts.count
     app.buttons["Sign in"].tap()
     let errorShown = NSPredicate { _, _ in app.staticTexts.count > textsBefore }

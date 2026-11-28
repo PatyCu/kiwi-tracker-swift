@@ -37,7 +37,7 @@ final class PetsScreenTests: XCTestCase {
     let app = openPets(at: size)
 
     XCTAssert(app.staticTexts["Overview"].waitForExistence(timeout: 10))
-    try app.auditScreen()
+    try app.auditScreen(at: size)
   }
 
   @MainActor private func openPets(at size: TextSize) -> XCUIApplication {
