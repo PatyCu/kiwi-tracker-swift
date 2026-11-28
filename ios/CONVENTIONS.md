@@ -133,4 +133,5 @@ make build   # xcodebuild, warnings are errors
 make test    # Swift Testing for KiwiKit; prints compile errors, failing tests and the counts
 make test ONLY=KiwiFeaturesTests/PetsModelTests     # one suite (or Target/Suite/test)
 make test-a11y   # only the accessibility tests, on the simulator; `make test` skips them
+make test-a11y ONLY=KiwiTrackerAccessibilityTests/SignInScreenTests   # the screens the change touches; the full suite at wrap-up
 ```

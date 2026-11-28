@@ -9,7 +9,7 @@ Writes the prompt for the agent that picks up the next task. The developer revie
 
 ## 1. Check the tree is clean
 
-Run `git status`. If it lists changes, stop: tell the developer what is uncommitted and to say "wrap up" first, so the next agent starts from a clean `main`.
+Run `git status`. If it lists changes, stop: tell the developer what is uncommitted and to say "wrap up" first, so the next agent starts from a clean `main`. If the developer chose to leave the changes for the next agent, go on, and the prompt names them.
 
 ## 2. Find the next task
 
@@ -33,4 +33,4 @@ Leave out anything the next agent does anyway: reading `AGENTS.md`, following re
 
 ## 4. Share it
 
-Give the prompt in one fenced `text` block so it can be copied as-is. Don't save it to a file.
+Copy the prompt to the clipboard with `pbcopy` and say so, and show it in one fenced `text` block for review. Don't save it to a file.
