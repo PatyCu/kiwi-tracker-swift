@@ -8,17 +8,16 @@ import SwiftUI
 /// launches.
 public struct RootView: View {
   private enum Setup {
-    case ready(any PasswordAuth, any HouseholdStore, any PetStore, any PetPhotoCache)
+    case ready(any PasswordAuth, any HouseholdStore, any PetStore, any PetPhotoStore)
     case unavailable(String)
   }
 
   private let setup: Setup
   @AppStorage private var appearance: Appearance
 
-  /// `photos` keeps the Pets' photos on this device; signing out clears it.
   public init(
     auth: any PasswordAuth, households: any HouseholdStore, pets: any PetStore,
-    photos: any PetPhotoCache
+    photos: any PetPhotoStore
   ) {
     self.init(.ready(auth, households, pets, photos), appearanceStore: .standard)
   }
@@ -51,18 +50,18 @@ private struct SessionView: View {
   let auth: any PasswordAuth
   let households: any HouseholdStore
   let pets: any PetStore
-  let photos: any PetPhotoCache
+  let photos: any PetPhotoStore
   @State private var session: SessionModel
 
   init(
     auth: any PasswordAuth, households: any HouseholdStore, pets: any PetStore,
-    photos: any PetPhotoCache
+    photos: any PetPhotoStore
   ) {
     self.auth = auth
     self.households = households
     self.pets = pets
     self.photos = photos
-    _session = State(initialValue: SessionModel(auth: auth, photos: photos))
+    _session = State(initialValue: SessionModel(auth: auth))
   }
 
   var body: some View {

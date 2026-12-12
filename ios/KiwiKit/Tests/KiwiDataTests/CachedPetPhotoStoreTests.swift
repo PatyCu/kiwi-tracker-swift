@@ -40,18 +40,6 @@ import Testing
     #expect(storage.fetches == ["kiwi/1.jpg", "kiwi/2.jpg"])
   }
 
-  // Covers: PHOTO-024
-  @Test func fetchesAgainAfterClearing() async throws {
-    let storage = CountingPhotoStore()
-    let cache = CachedPetPhotoStore(store: storage, folder: temporaryFolder())
-    _ = try await cache.fetch("kiwi/1.jpg")
-
-    await cache.clear()
-    _ = try await cache.fetch("kiwi/1.jpg")
-
-    #expect(storage.fetches == ["kiwi/1.jpg", "kiwi/1.jpg"])
-  }
-
   // Covers: PHOTO-020
   @Test func servesAnUploadedPhotoWithoutFetchingIt() async throws {
     let storage = CountingPhotoStore()

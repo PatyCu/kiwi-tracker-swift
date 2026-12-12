@@ -4,8 +4,10 @@ import KiwiDomain
 /// Keeps each Pet photo in the app's Caches folder by its storage path, and fetches from `store`
 /// only the photos it hasn't kept. A new photo has a new path, so a kept file never goes stale. A
 /// photo just uploaded is kept as sent, and a removed one is dropped. A file it can't write or
-/// remove is left alone: the photo is fetched again next time, and clearing removes the folder.
-public final class CachedPetPhotoStore: PetPhotoCache {
+/// remove is left alone: the photo is fetched again next time. Kept photos stay across sign-outs,
+/// since an Account only ever asks for its own Household's photos; iOS empties Caches when it
+/// needs room.
+public final class CachedPetPhotoStore: PetPhotoStore {
   private let store: any PetPhotoStore
   private let folder: URL
 
@@ -35,10 +37,6 @@ public final class CachedPetPhotoStore: PetPhotoCache {
     let data = try await store.fetch(path)
     keep(data, at: path)
     return data
-  }
-
-  public func clear() async {
-    try? FileManager.default.removeItem(at: folder)
   }
 
   private func keep(_ data: Data, at path: String) {

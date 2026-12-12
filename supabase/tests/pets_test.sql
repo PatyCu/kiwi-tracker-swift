@@ -1,7 +1,7 @@
 -- Who can read and write pets: their household's members, nobody else.
--- Covers: PET-033, PET-034, PET-035
+-- Covers: PET-033, PET-034, PET-035, PET-051
 begin;
-select plan(13);
+select plan(16);
 
 -- A member of Home, a member of Other, and a pet in each household.
 insert into auth.users (id, email) values
@@ -46,6 +46,26 @@ select throws_ok(
 select isnt_empty(
   $$ delete from public.pets where id = 'c0000000-0000-4000-8000-000000000003' returning id $$,
   'A member can delete their household''s pet'
+);
+select throws_ok(
+  $$ insert into public.pets (household_id, name, species)
+     values ('b0000000-0000-4000-8000-000000000001', '', 'Cat') $$,
+  '23514',
+  'new row for relation "pets" violates check constraint "pets_name_check"',
+  'A pet without a name is refused'
+);
+select throws_ok(
+  $$ update public.pets set name = '   ' where id = 'c0000000-0000-4000-8000-000000000001' $$,
+  '23514',
+  'new row for relation "pets" violates check constraint "pets_name_check"',
+  'A pet''s name can''t be changed to only spaces'
+);
+select throws_ok(
+  $$ insert into public.pets (household_id, name, species)
+     values ('b0000000-0000-4000-8000-000000000001', 'Polly', 'Bird') $$,
+  '23514',
+  'new row for relation "pets" violates check constraint "pets_species_check"',
+  'A species other than Cat, Dog or Other is refused'
 );
 
 -- A member of another household --------------------------------------------------

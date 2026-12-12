@@ -36,7 +36,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
 }
 
 @Suite struct PetDetailsFormTests {
-  // Covers: PET-031
+  // Covers: PET-031, PET-048
   @Test func addsANewPetToTheHouseholdAsOneRecord() async {
     let (pets, store) = await loadedPets([kiwi])
     let form = PetDetailsForm(pets: pets, householdID: household.id)
@@ -117,7 +117,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     #expect(form.canSave)
   }
 
-  // Covers: PET-027
+  // Covers: PET-027, PET-048
   @Test func editsAPetAndKeepsItInNameOrder() async {
     let (pets, store) = await loadedPets([kiwi, luna])
     let form = PetDetailsForm(pets: pets, householdID: household.id, editing: luna)

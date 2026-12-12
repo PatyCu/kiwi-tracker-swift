@@ -70,7 +70,7 @@
 
   /// Photo storage for previews: every path answers with the same drawn photo, and uploads
   /// succeed.
-  nonisolated struct PreviewPetPhotoStore: PetPhotoCache {
+  nonisolated struct PreviewPetPhotoStore: PetPhotoStore {
     func upload(_ jpeg: Data, for petID: UUID) async throws(PetPhotoStoreError) -> String {
       "\(petID)/\(UUID()).jpg"
     }
@@ -80,8 +80,6 @@
     func fetch(_ path: String) async throws(PetPhotoStoreError) -> Data {
       await previewPhoto()
     }
-
-    func clear() async {}
   }
 
   /// A drawn stand-in for a Pet's photo, as a JPEG.

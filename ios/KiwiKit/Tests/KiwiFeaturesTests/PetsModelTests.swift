@@ -19,6 +19,25 @@ private let luna = Pet(id: UUID(), name: "Luna", species: .dog)
     #expect(model.state == .ready([kiwi, luna]))
   }
 
+  // Covers: PET-006
+  @Test func staysLoadingUntilThePetsHaveLoaded() async {
+    let during = Mutex<PetsModel.State?>(nil)
+    let box = ModelBox()
+    let model = PetsModel(
+      store: RecordingPetStore(.success([kiwi])) {
+        let state = await MainActor.run { box.model?.state }
+        during.withLock { $0 = state }
+      },
+      photos: RecordingPetPhotoStore()
+    )
+    box.model = model
+
+    await model.load()
+
+    #expect(during.withLock { $0 } == .loading)
+    #expect(model.state == .ready([kiwi]))
+  }
+
   // Covers: PET-007
   @Test(arguments: [PetStoreError.couldNotLoad, .invalidData])
   func failsWhenThePetsCannotLoad(error: PetStoreError) async {
@@ -88,7 +107,7 @@ private let luna = Pet(id: UUID(), name: "Luna", species: .dog)
     #expect(model.state == .ready([kiwi, luna]))
   }
 
-  // Covers: PHOTO-021
+  // Covers: PHOTO-019, PHOTO-021, PHOTO-029
   @Test func showsAPhotoFetchedOnceWithoutFetchingItAgain() async {
     let photo = Data("kiwi photo".utf8)
     let kiwi = Pet(id: UUID(), name: "Kiwi", species: .cat, photoPath: "kiwi/1.jpg")

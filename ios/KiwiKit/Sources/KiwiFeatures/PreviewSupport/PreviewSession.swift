@@ -19,8 +19,7 @@
 
     init(user: SignedInUser) {
       _session = State(
-        initialValue: SessionModel(
-          auth: PreviewPasswordAuth(user: user), photos: PreviewPetPhotoStore()))
+        initialValue: SessionModel(auth: PreviewPasswordAuth(user: user)))
     }
 
     func body(content: Content) -> some View {

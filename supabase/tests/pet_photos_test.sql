@@ -1,7 +1,7 @@
 -- Who can read and write pet photos: members of the pet's household, in the pet's folder, nobody else.
--- Covers: PHOTO-026, PHOTO-027, PHOTO-028
+-- Covers: PHOTO-026, PHOTO-027, PHOTO-028, PHOTO-034
 begin;
-select plan(15);
+select plan(16);
 
 -- A member of Home, a member of Other, a pet in each household, and a photo of each pet.
 insert into auth.users (id, email) values
@@ -123,6 +123,17 @@ select is_empty(
 select is_empty(
   $$ delete from storage.objects where bucket_id = 'pet-photos' returning name $$,
   'A signed-out user can''t delete a pet photo'
+);
+
+-- The photo store ---------------------------------------------------------------
+
+reset role;
+
+-- Storage enforces these when a file is uploaded, which SQL can't drive.
+select results_eq(
+  $$ select file_size_limit, allowed_mime_types from storage.buckets where id = 'pet-photos' $$,
+  $$ values (5242880::bigint, array['image/jpeg', 'image/png', 'image/webp', 'image/heic']) $$,
+  'The photo store takes only JPEG, PNG, WebP or HEIC images up to 5 MB'
 );
 
 select * from finish();

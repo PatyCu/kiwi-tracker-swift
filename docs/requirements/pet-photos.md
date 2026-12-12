@@ -164,7 +164,8 @@ Source: src/modules/pets/media/petPhotoCache.ts
 A Pet whose photo can't be fetched shows the paw with no error, and the next load tries again.
 
 ### PHOTO-024: Signing out clears photos from the device
-Status: active
+Status: dropped
+Reason: Pet photos stay on the device after signing out: an Account only ever asks for its own Household's photos, and iOS empties Caches when it needs room.
 Migration: same
 Source: src/modules/pets/state/PetsProvider.tsx
 
@@ -206,28 +207,33 @@ Source: src/modules/pets/state/PetsProvider.tsx
 A Pet's photo keeps showing when the app stays open for more than an hour.
 
 ### PHOTO-030: Photo links that fail are retried a minute later
-Status: active
+Status: dropped
+Reason: iOS downloads photos with the Session; there are no links to refetch, and PHOTO-023 covers a failed fetch.
 Migration: same
 Source: src/modules/pets/state/PetsProvider.tsx
 
 When the photos' links can't be fetched, the Pets show without them and the app tries again a minute later, without a reload.
 
 ### PHOTO-031: A photo link works for an hour at most
-Status: active
+Status: dropped
+Reason: iOS downloads photos with the Session; it creates no links that could expire.
 Migration: same
 Source: src/modules/pets/persistence/petPhotoStore.ts
 
 A link the app gets to show a photo opens it for at most an hour.
 
-### PHOTO-032: A photo that can't be prepared saves nothing
-Status: active
-Migration: same
+### PHOTO-032: A photo that can't be prepared is reported when picked
+Status: dropped
+Reason: Duplicate of PHOTO-005: a photo that can't be prepared is one that can't be read.
+Migration: changed
 Source: src/modules/pets/profile/savePetProfile.ts
+Note: the reference converts the photo when saving, and then saves neither the Pet nor its photo and shows "Pet not added" or "Pet not updated".
 
-When a picked photo can't be converted for storing, neither the Pet nor its photo is saved and the "Pet not added" or "Pet not updated" alert shows.
+A picked photo that can't be converted for storing shows "Photo not selected" and leaves the sheet as it was.
 
 ### PHOTO-033: An ended Session clears photos too
-Status: active
+Status: dropped
+Reason: Pet photos stay on the device after a Session ends, as after signing out (PHOTO-024): an Account only ever asks for its own Household's photos, and iOS empties Caches when it needs room.
 Migration: same
 Source: src/modules/pets/state/PetsProvider.tsx
 

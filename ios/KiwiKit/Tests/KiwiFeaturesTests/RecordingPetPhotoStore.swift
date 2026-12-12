@@ -6,19 +6,17 @@ import Synchronization
 /// `<pet id>/<n>.jpg`, numbered from 1; fetches answer with the stored data and are recorded.
 /// Each operation fails while its flag is set. `whileRemoving` runs inside every removal, before
 /// it answers.
-nonisolated final class RecordingPetPhotoStore: PetPhotoCache {
+nonisolated final class RecordingPetPhotoStore: PetPhotoStore {
   private let stored: Mutex<[String: Data]>
   private let recordedUploads = Mutex<[UUID]>([])
   private let recordedRemovals = Mutex<[String]>([])
   private let recordedFetches = Mutex<[String]>([])
-  private let clearCount = Mutex(0)
   private let failures = Mutex<Set<PetPhotoStoreError>>([])
   private let whileRemoving: @Sendable (String) -> Void
 
   var uploads: [UUID] { recordedUploads.withLock { $0 } }
   var removals: [String] { recordedRemovals.withLock { $0 } }
   var fetches: [String] { recordedFetches.withLock { $0 } }
-  var clears: Int { clearCount.withLock { $0 } }
   var files: [String: Data] { stored.withLock { $0 } }
 
   init(
@@ -58,10 +56,6 @@ nonisolated final class RecordingPetPhotoStore: PetPhotoCache {
       throw .couldNotFetch
     }
     return data
-  }
-
-  func clear() async {
-    clearCount.withLock { $0 += 1 }
   }
 
   private func failing(_ error: PetPhotoStoreError) -> Bool {

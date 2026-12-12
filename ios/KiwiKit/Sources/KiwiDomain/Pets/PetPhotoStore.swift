@@ -18,10 +18,3 @@ public protocol PetPhotoStore: Sendable {
   /// The photo stored at `path`.
   func fetch(_ path: String) async throws(PetPhotoStoreError) -> Data
 }
-
-/// A photo store that keeps each photo on this device by its path, so it's downloaded once.
-/// A new photo has a new path, so a kept photo never goes stale.
-public protocol PetPhotoCache: PetPhotoStore {
-  /// Removes every photo kept on this device, so the next Account on it can't see them.
-  func clear() async
-}

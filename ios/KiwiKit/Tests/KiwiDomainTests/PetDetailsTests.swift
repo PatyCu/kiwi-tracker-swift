@@ -20,13 +20,33 @@ import Testing
 
   // Covers: PET-022, PET-023
   @Test func acceptsNoDateOfBirthOrOneUpToToday() {
-    let details = { (day: BirthDate?) in PetDetails(name: "Miso", species: .cat, birthDate: day) }
 
     #expect(details(nil).isValid(now: today, calendar: madrid))
     #expect(
       details(BirthDate(year: 2026, month: 11, day: 22)).isValid(now: today, calendar: madrid))
     #expect(
       !details(BirthDate(year: 2026, month: 11, day: 23)).isValid(now: today, calendar: madrid))
+  }
+
+  // Covers: PET-050
+  @Test func acceptsTodayFromLocalMidnightUntilItEndsAndNeverTomorrow() {
+    // 00:10 on 23 November in Tokyo, still the 22nd in UTC.
+    let justAfterMidnightInTokyo = Date(timeIntervalSince1970: 1_795_360_200)
+    // 23:50 on 22 November in Los Angeles, already the 23rd in UTC.
+    let lateEveningInLosAngeles = Date(timeIntervalSince1970: 1_795_420_200)
+
+    #expect(
+      details(BirthDate(year: 2026, month: 11, day: 23))
+        .isValid(now: justAfterMidnightInTokyo, calendar: tokyo))
+    #expect(
+      !details(BirthDate(year: 2026, month: 11, day: 24))
+        .isValid(now: justAfterMidnightInTokyo, calendar: tokyo))
+    #expect(
+      details(BirthDate(year: 2026, month: 11, day: 22))
+        .isValid(now: lateEveningInLosAngeles, calendar: losAngeles))
+    #expect(
+      !details(BirthDate(year: 2026, month: 11, day: 23))
+        .isValid(now: lateEveningInLosAngeles, calendar: losAngeles))
   }
 
   // Covers: PET-024
@@ -41,8 +61,14 @@ import Testing
   }
 }
 
+/// Miso's details, born on `day`.
+private func details(_ day: BirthDate?) -> PetDetails {
+  PetDetails(name: "Miso", species: .cat, birthDate: day)
+}
+
 private let madrid = calendar("Europe/Madrid")
 private let tokyo = calendar("Asia/Tokyo")
+private let losAngeles = calendar("America/Los_Angeles")
 /// Noon on 22 November 2026 in Madrid.
 private let today = Date(timeIntervalSince1970: 1_795_345_200)
 
