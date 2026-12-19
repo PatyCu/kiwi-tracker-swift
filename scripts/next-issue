@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prints what to pick up next, by docs/agents/issue-tracker.md#order:
 # open bugs first, then the open issues of the earliest open milestone
-# with no open blocker, lowest number first, marking sub-issues, in-progress
+# with no open blocker, the tickets of a started feature (one with a closed
+# ticket) first, then lowest number first, marking sub-issues, in-progress
 # and after-parity ones. `--all` also lists the blocked ones and their blockers.
 set -euo pipefail
 
@@ -20,7 +21,7 @@ gh api graphql -f query='
         issues(states: OPEN, first: 100) {
           nodes {
             number title
-            parent { number }
+            parent { number subIssues(first: 50) { nodes { state } } }
             labels(first: 10) { nodes { name } }
             assignees(first: 1) { nodes { login } }
             blockedBy(first: 50) { nodes { number state } }
@@ -33,9 +34,10 @@ gh api graphql -f query='
   .data.repository as $r
   | ($r.milestones.nodes[0]) as $m
   | ($m.issues.nodes | map(
-      . + { open_blockers: [.blockedBy.nodes[] | select(.state == "OPEN") | .number] }
+      . + { open_blockers: [.blockedBy.nodes[] | select(.state == "OPEN") | .number],
+            started: ((.parent.subIssues.nodes // []) | any(.state == "CLOSED")) }
     ) | sort_by(.number)) as $issues
-  | ($issues | map(select(.open_blockers == []))) as $ready
+  | ($issues | map(select(.open_blockers == [])) | sort_by([(.started | not), .number])) as $ready
   | def line: "  #\(.number) \(.title)"
       + (if .parent then " (sub-issue of #\(.parent.number))" else "" end)
       + (if (.labels.nodes | map(.name) | index("after-parity")) then " [after-parity]" else "" end)
