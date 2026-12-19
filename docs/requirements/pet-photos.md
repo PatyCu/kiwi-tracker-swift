@@ -245,3 +245,17 @@ Migration: same
 Source: supabase/migrations
 
 The server refuses a photo file over 5 MB, or one that isn't a JPEG, PNG, WebP or HEIC image.
+
+### PHOTO-035: Cancelling the framing changes nothing
+Status: active
+Migration: new
+Source: decision
+
+Cancelling or swiping down the framing sheet leaves the details sheet showing the photo it showed before the pick.
+
+### PHOTO-036: VoiceOver moves the photo in steps
+Status: active
+Migration: new
+Source: decision
+
+With VoiceOver, swiping up or down on the photo being framed moves it a tenth of the way along its longer side and reads where it now is.

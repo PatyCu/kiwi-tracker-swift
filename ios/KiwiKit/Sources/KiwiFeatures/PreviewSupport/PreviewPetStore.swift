@@ -94,6 +94,19 @@
     return renderer.uiImage?.jpegData(compressionQuality: 0.72) ?? Data()
   }
 
+  /// A drawn landscape stand-in for a picked photo, with a Pet at its left, as a JPEG.
+  @MainActor func previewLandscapePhoto() -> Data {
+    let renderer = ImageRenderer(
+      content: Image(systemName: "cat.fill")
+        .font(.system(size: 120))
+        .foregroundStyle(Palette.surface)
+        .padding(.leading, 40)
+        .frame(width: 512, height: 256, alignment: .leading)
+        .background(Palette.kiwi)
+    )
+    return renderer.uiImage?.jpegData(compressionQuality: 0.72) ?? Data()
+  }
+
   extension PetsModel {
     /// Pets for previews, already loading from `PreviewPetStore`, as the app starts the load at
     /// sign-in.

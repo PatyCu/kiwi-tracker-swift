@@ -16,6 +16,8 @@ enum FixtureState: String {
   case noHousehold
   /// Signed in, with the Household loading for good.
   case loadingHousehold
+  /// The "Move photo" sheet on its own, on a landscape photo.
+  case petPhotoFraming
 }
 
 extension XCUIApplication {

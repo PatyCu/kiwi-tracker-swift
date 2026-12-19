@@ -10,6 +10,10 @@ public struct RootView: View {
   private enum Setup {
     case ready(any PasswordAuth, any HouseholdStore, any PetStore, any PetPhotoStore)
     case unavailable(String)
+    #if DEBUG
+      /// The framing sheet on its own, for the accessibility audit.
+      case petPhotoFraming
+    #endif
   }
 
   private let setup: Setup
@@ -38,6 +42,9 @@ public struct RootView: View {
       case .ready(let auth, let households, let pets, let photos):
         SessionView(auth: auth, households: households, pets: pets, photos: photos)
       case .unavailable(let message): SignInUnavailableScreen(message: message)
+      #if DEBUG
+        case .petPhotoFraming: PetPhotoFramingFixtureView()
+      #endif
       }
     }
     .environment(\.appearance, $appearance)
@@ -152,6 +159,8 @@ extension View {
       case noHousehold
       /// Signed in, waiting for a Household that never loads.
       case loadingHousehold
+      /// The "Move photo" sheet on a landscape photo, on its own.
+      case petPhotoFraming
     }
 
     /// The app's root in `fixture`, for previews and the accessibility tests.
@@ -166,6 +175,7 @@ extension View {
       case .signInUnavailable: onFixtures(.unavailable(PreviewPasswordAuth.setupError))
       case .noHousehold: signedIn(.missing)
       case .loadingHousehold: signedIn(.staysLoading)
+      case .petPhotoFraming: onFixtures(.petPhotoFraming)
       }
     }
 

@@ -10,11 +10,14 @@ enum PetPhotoPreparationError: Error, Equatable {
 /// The longest side a stored Pet photo has: the largest view is 92pt, under 300px on a 3x screen.
 nonisolated private let storedSide = 512
 
-/// The photo in `data` as stored: the centre square, scaled down so its side is at most 512px and
-/// never up, as a JPEG at quality 0.72 with none of the original's metadata, so no location or
-/// camera details leave the device. JPEG rather than HEIC, so browsers can show it too. Reads a
-/// thumbnail with the photo's orientation applied instead of decoding the full-size image.
-nonisolated func preparedPetPhoto(from data: Data) throws(PetPhotoPreparationError) -> Data {
+/// The photo in `data` as stored: the square framed at `position` along its longer side (see
+/// `PetPhotoFraming.position`), scaled down so its side is at most 512px and never up, as a JPEG at
+/// quality 0.72 with none of the original's metadata, so no location or camera details leave the
+/// device. JPEG rather than HEIC, so browsers can show it too. Reads a thumbnail with the photo's
+/// orientation applied instead of decoding the full-size image.
+nonisolated func preparedPetPhoto(
+  from data: Data, at position: Double
+) throws(PetPhotoPreparationError) -> Data {
   guard let source = CGImageSourceCreateWithData(data as CFData, nil),
     let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
     let width = properties[kCGImagePropertyPixelWidth] as? Int,
@@ -38,9 +41,15 @@ nonisolated func preparedPetPhoto(from data: Data) throws(PetPhotoPreparationErr
   guard let scaled = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
   else { throw .unreadable }
 
+  // The square spans the shorter side, up to a pixel of rounding, and moves along the longer one.
   let side = min(scaled.width, scaled.height, storedSide)
-  let square = CGRect(
-    x: (scaled.width - side) / 2, y: (scaled.height - side) / 2, width: side, height: side)
+  let along = Int(
+    (min(max(position, 0), 1) * Double(max(scaled.width, scaled.height) - side)).rounded())
+  let across = (min(scaled.width, scaled.height) - side) / 2
+  let square =
+    scaled.width >= scaled.height
+    ? CGRect(x: along, y: across, width: side, height: side)
+    : CGRect(x: across, y: along, width: side, height: side)
   let output = NSMutableData()
   guard let cropped = scaled.cropping(to: square),
     let destination = CGImageDestinationCreateWithData(

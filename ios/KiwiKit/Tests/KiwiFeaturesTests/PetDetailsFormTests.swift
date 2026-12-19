@@ -29,6 +29,14 @@ private func loadedPets(
   return (model, store)
 }
 
+extension PetDetailsForm {
+  /// Picks the photo in `data` and chooses it as its framing opens, centred.
+  fileprivate func pickAndChoose(_ data: Data) async {
+    await pickPhoto(data)
+    await chooseFraming()
+  }
+}
+
 /// The loaded Pet named `name`.
 private func pet(named name: String, in pets: PetsModel) -> Pet? {
   guard case .ready(let loaded) = pets.state else { return nil }
@@ -223,7 +231,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, store) = await loadedPets([], photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id)
     form.name = "Miso"
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
     let picked = try #require(form.pickedPhoto)
 
     await form.save()
@@ -248,7 +256,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, _) = await loadedPets([], photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id)
     form.name = "Miso"
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -269,7 +277,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     }
     let (pets, _) = await loadedPets([kiwiWithPhoto], store: store, photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -304,7 +312,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, _) = await loadedPets([], store: store, photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id)
     form.name = "Miso"
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -321,7 +329,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, store) = await loadedPets([], photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id)
     form.name = " Miso "
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -341,7 +349,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, _) = await loadedPets([kiwiWithPhoto], store: store, photos: photos)
     await pets.loadPhoto(at: kiwiWithPhoto.photoPath)
     let form = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -358,7 +366,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     photos.fail(.couldNotRemove)
     let (pets, _) = await loadedPets([kiwiWithPhoto], photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
 
     await form.save()
 
@@ -367,22 +375,66 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     #expect(!form.isOpen)
   }
 
+  // Covers: PHOTO-004
+  @Test func opensAPickedPhotosFramingWithNothingPickedYet() async {
+    let (pets, _) = await loadedPets([])
+    let form = PetDetailsForm(pets: pets, householdID: household.id)
+
+    await form.pickPhoto(testPhoto(width: 1200, height: 600))
+
+    #expect(form.framing != nil)
+    #expect(form.pickedPhoto == nil)
+    #expect(form.shownPhoto == nil)
+  }
+
   // Covers: PHOTO-004, PHOTO-006
-  @Test func showsThePickedPhotoAsStoredAndSavesOnlyTheLastOne() async throws {
+  @Test func showsAndSavesOnlyTheLastPhotoChosenAsItWasFramed() async throws {
     let photos = RecordingPetPhotoStore()
     let (pets, _) = await loadedPets([], photos: photos)
     let form = PetDetailsForm(pets: pets, householdID: household.id)
     form.name = "Miso"
+    await form.pickAndChoose(testPhoto(width: 300, height: 300))
 
-    await form.pickPhoto(testPhoto(width: 300, height: 300))
-    let first = try #require(form.shownPhoto)
-    await form.pickPhoto(testPhoto(width: 3000, height: 4000))
-    let last = try #require(form.shownPhoto)
+    await form.pickPhoto(testPhoto(width: 1200, height: 600, bandedEnds: true))
+    form.framing?.position = 0
+    await form.chooseFraming()
     await form.save()
 
-    #expect(imageProperties(of: first)[kCGImagePropertyPixelWidth] as? Int == 300)
-    #expect(imageProperties(of: last)[kCGImagePropertyPixelWidth] as? Int == 512)
-    #expect(photos.files.values.map { $0 } == [last])
+    let shown = try #require(form.shownPhoto)
+    #expect(form.framing == nil)
+    #expect(band(of: shown, x: 8, y: 256) == .start)
+    #expect(band(of: shown, x: 504, y: 256) == .middle)
+    #expect(photos.files.values.map { $0 } == [shown])
+  }
+
+  // Covers: PHOTO-035
+  @Test func keepsTheEarlierPickWhenTheFramingIsCancelled() async throws {
+    let (pets, _) = await loadedPets([])
+    let form = PetDetailsForm(pets: pets, householdID: household.id)
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
+    let earlier = try #require(form.pickedPhoto)
+
+    await form.pickPhoto(testPhoto(width: 1200, height: 600))
+    form.cancelFraming()
+
+    #expect(form.framing == nil)
+    #expect(form.shownPhoto == earlier)
+  }
+
+  // Covers: PHOTO-035
+  @Test func keepsTheStoredPhotoAndUploadsNothingWhenTheFramingIsCancelled() async {
+    let photos = RecordingPetPhotoStore([oldPhoto: storedPhoto])
+    let (pets, _) = await loadedPets([kiwiWithPhoto], photos: photos)
+    let form = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
+    await form.loadStoredPhoto()
+
+    await form.pickPhoto(testPhoto(width: 1200, height: 600))
+    form.cancelFraming()
+    await form.save()
+
+    #expect(form.shownPhoto == storedPhoto)
+    #expect(photos.uploads.isEmpty)
+    #expect(pet(named: "Kiwi", in: pets)?.photoPath == oldPhoto)
   }
 
   // Covers: PHOTO-005
@@ -390,12 +442,13 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
   func reportsAPhotoThatCannotBeReadAndKeepsTheSheetAsItWas(data: Data?) async throws {
     let (pets, _) = await loadedPets([])
     let form = PetDetailsForm(pets: pets, householdID: household.id)
-    await form.pickPhoto(testPhoto(width: 900, height: 900))
+    await form.pickAndChoose(testPhoto(width: 900, height: 900))
     let picked = try #require(form.pickedPhoto)
 
     await form.pickPhoto(data)
 
     #expect(form.failure == .photoNotSelected)
+    #expect(form.framing == nil)
     #expect(form.pickedPhoto == picked)
     #expect(form.isOpen)
   }
@@ -406,7 +459,7 @@ private func pet(named name: String, in pets: PetsModel) -> Pet? {
     let (pets, _) = await loadedPets([kiwiWithPhoto], photos: photos)
     let cancelled = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
     await cancelled.loadStoredPhoto()
-    await cancelled.pickPhoto(testPhoto(width: 900, height: 900))
+    await cancelled.pickAndChoose(testPhoto(width: 900, height: 900))
 
     let reopened = PetDetailsForm(pets: pets, householdID: household.id, editing: kiwiWithPhoto)
     await reopened.loadStoredPhoto()

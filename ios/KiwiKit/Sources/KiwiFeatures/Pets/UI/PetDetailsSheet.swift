@@ -7,11 +7,12 @@ import SwiftUI
 /// Adds a Pet or edits its details: a photo from the library, name, species, breed and an optional
 /// date of birth, with Cancel and Add or Save. While saving, the confirm button shows a spinner and
 /// the sheet can't be dismissed; a failed save keeps it open with an alert. Cancel or swiping down
-/// discards the changes, a picked photo too, without asking. Builds its own form, so the tabs that
+/// discards the changes, a picked photo too, without asking. A picked photo opens in the "Move
+/// photo" sheet before the details sheet shows it. Builds its own form, so the tabs that
 /// present it only hand in the Pets and the Household.
 struct PetDetailsSheet: View {
   @State private var form: PetDetailsForm
-  /// The library item just picked, until the form has prepared it.
+  /// The library item just picked, until the form has read it.
   @State private var pickerItem: PhotosPickerItem?
   @Environment(\.dismiss) private var dismiss
   @FocusState private var nameFocused: Bool
@@ -102,6 +103,20 @@ struct PetDetailsSheet: View {
         // Cleared, so picking the same photo again is seen as a new pick.
         pickerItem = nil
       }
+    }
+    .sheet(
+      item: Binding(
+        get: { form.framing },
+        set: { if $0 == nil { form.cancelFraming() } else { form.framing = $0 } })
+    ) { shown in
+      PetPhotoFramingSheet(
+        // Falls back to the framing shown while the sheet closes, after the form has cleared it.
+        framing: Binding(get: { form.framing ?? shown }, set: { form.framing = $0 }),
+        isPreparing: form.isPreparingPhoto,
+        onCancel: form.cancelFraming,
+        onChoose: { Task { await form.chooseFraming() } }
+      )
+      .presentationDetents([.large])
     }
     .onDisappear {
       if let name = form.photoNotSavedFor { onPhotoNotSaved(name) }
@@ -211,7 +226,10 @@ extension View {
     let form = PetDetailsForm(
       pets: .preview(save: save), householdID: Household.preview.id, editing: pet)
     if picking {
-      Task { await form.pickPhoto(previewPhoto()) }
+      Task {
+        await form.pickPhoto(previewPhoto())
+        await form.chooseFraming()
+      }
     }
     if startSaving {
       form.name = "Miso"

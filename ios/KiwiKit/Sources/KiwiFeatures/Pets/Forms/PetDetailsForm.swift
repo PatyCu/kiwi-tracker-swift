@@ -21,9 +21,12 @@ import Observation
   /// Set when a save fails; clearing it dismisses the alert.
   var failure: Failure?
   private(set) var isSaving = false
-  /// A picked photo is being prepared; Save waits for it, so the last pick is the one saved.
+  /// A picked photo is being read or prepared; Save waits for it, so the last pick is the one
+  /// saved.
   private(set) var isPreparingPhoto = false
   private(set) var isOpen = true
+  /// The picked photo being framed, before it's chosen; `nil` when no framing is open.
+  var framing: PetPhotoFraming?
   /// The photo picked in this sheet, prepared as it will be stored; `nil` until one is picked.
   /// Only the last one picked is saved.
   private(set) var pickedPhoto: Data?
@@ -69,21 +72,43 @@ import Observation
     await pets.loadPhoto(at: storedPhotoPath)
   }
 
-  /// Prepares the photo picked from the library, `nil` when the picker couldn't hand it over, so
-  /// the sheet shows what will be stored. One that can't be read keeps the previous one and
+  /// Reads the photo picked from the library, `nil` when the picker couldn't hand it over, and
+  /// opens its framing, centred. One that can't be read opens nothing, keeps the previous pick and
   /// reports it.
   func pickPhoto(_ data: Data?) async {
     isPreparingPhoto = true
     defer { isPreparingPhoto = false }
     // Off the main actor: reading a full-size photo takes a moment.
+    let read = await Task.detached(priority: .userInitiated) {
+      data.flatMap { try? PetPhotoFraming(reading: $0) }
+    }.value
+    if let read {
+      framing = read
+    } else {
+      failure = .photoNotSelected
+    }
+  }
+
+  /// Keeps the photo being framed, prepared as it will be stored from where it was framed, so the
+  /// sheet shows it, and closes the framing. Replaces any earlier pick.
+  func chooseFraming() async {
+    guard let framing, !isPreparingPhoto else { return }
+    isPreparingPhoto = true
+    defer { isPreparingPhoto = false }
     let prepared = await Task.detached(priority: .userInitiated) {
-      data.flatMap { try? preparedPetPhoto(from: $0) }
+      try? preparedPetPhoto(from: framing.original, at: framing.position)
     }.value
     if let prepared {
       pickedPhoto = prepared
     } else {
       failure = .photoNotSelected
     }
+    self.framing = nil
+  }
+
+  /// Closes the framing, keeping the photo shown before the pick.
+  func cancelFraming() {
+    framing = nil
   }
 
   /// The details are valid, no other save is running and no picked photo is being prepared.
