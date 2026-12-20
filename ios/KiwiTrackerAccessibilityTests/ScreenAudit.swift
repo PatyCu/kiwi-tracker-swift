@@ -17,17 +17,48 @@ extension XCUIApplication {
       shown.size.height = min(shown.height, cover.frame.minY - shown.minY)
     }
     let navigationButtons = navigationBars.buttons.allElementsBoundByIndex.map(\.frame)
+    var failed = false
     try performAccessibilityAudit { issue in
-      let predictsLargerSizes = [.textClipped, .dynamicType].contains(issue.auditType)
-      if size == .standard && predictsLargerSizes { return true }
-      guard let element = issue.element else { return issue.auditType == .textClipped }
-      let isNavigationButton = navigationButtons.contains(element.frame)
-      switch issue.auditType {
-      case .contrast: return isNavigationButton || !shown.contains(element.frame)
-      case .textClipped: return [.textField, .secureTextField].contains(element.elementType)
-      case .dynamicType: return isNavigationButton
-      default: return false
+      if !Self.isLeftOut(issue, at: size, shown: shown, navigationButtons: navigationButtons) {
+        // Fails here rather than in the audit, whose failure names only the kind of issue.
+        XCTFail(Self.describe(issue))
+        failed = true
       }
+      return true
     }
+    // Some issues come with no element, so the screen shows where they are; `make test-a11y`
+    // exports it.
+    if failed {
+      let screen = XCTAttachment(screenshot: screenshot())
+      screen.name = "Audit failure"
+      screen.lifetime = .keepAlways
+      XCTContext.runActivity(named: "Failed accessibility audit") { $0.add(screen) }
+    }
+  }
+
+  private static func isLeftOut(
+    _ issue: XCUIAccessibilityAuditIssue, at size: TextSize, shown: CGRect,
+    navigationButtons: [CGRect]
+  ) -> Bool {
+    let predictsLargerSizes = [.textClipped, .dynamicType].contains(issue.auditType)
+    if size == .standard && predictsLargerSizes { return true }
+    guard let element = issue.element else { return issue.auditType == .textClipped }
+    let isNavigationButton = navigationButtons.contains(element.frame)
+    switch issue.auditType {
+    case .contrast: return isNavigationButton || !shown.contains(element.frame)
+    case .textClipped: return [.textField, .secureTextField].contains(element.elementType)
+    case .dynamicType: return isNavigationButton
+    default: return false
+    }
+  }
+
+  /// The issue with the element it's on, so a failure says what to fix.
+  private static func describe(_ issue: XCUIAccessibilityAuditIssue) -> String {
+    let place =
+      issue.element.map { element in
+        let name = [element.label, element.identifier].first { !$0.isEmpty } ?? "unlabelled"
+        return "\(element.elementType) \"\(name)\" at \(element.frame)"
+      } ?? "no element"
+    return "\(issue.compactDescription) on \(place): \(issue.detailedDescription)"
   }
 }
