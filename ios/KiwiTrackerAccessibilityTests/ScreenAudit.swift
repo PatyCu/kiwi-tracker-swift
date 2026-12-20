@@ -18,13 +18,17 @@ extension XCUIApplication {
     }
     let navigationButtons = navigationBars.buttons.allElementsBoundByIndex.map(\.frame)
     var failed = false
-    try performAccessibilityAudit { issue in
-      if !Self.isLeftOut(issue, at: size, shown: shown, navigationButtons: navigationButtons) {
-        // Fails here rather than in the audit, whose failure names only the kind of issue.
-        XCTFail(Self.describe(issue))
-        failed = true
+    // Contrast is audited on its own: audited with every other kind, its issues come with no
+    // element, so the rule for what's under the tab bar or the keyboard can't apply to them.
+    for types in [XCUIAccessibilityAuditType.contrast, .all.subtracting(.contrast)] {
+      try performAccessibilityAudit(for: types) { issue in
+        if !Self.isLeftOut(issue, at: size, shown: shown, navigationButtons: navigationButtons) {
+          // Fails here rather than in the audit, whose failure names only the kind of issue.
+          XCTFail(Self.describe(issue))
+          failed = true
+        }
+        return true
       }
-      return true
     }
     // Some issues come with no element, so the screen shows where they are; `make test-a11y`
     // exports it.
